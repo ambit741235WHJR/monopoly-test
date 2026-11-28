@@ -1031,7 +1031,30 @@ const E=s=>document.querySelector(s),rid=()=>Math.random().toString(36).slice(2,
 try{UID=sessionStorage.getItem('pid');if(!UID){UID=rid()+rid();sessionStorage.setItem('pid',UID)}}catch(e){UID=rid()+rid()}
 DB={};
 const N={peers:{},D:null,host:false,cb:null,up:null,pend:null,reply:'',tmp:{},open:false,seen:{},conn:{},last:0,rm:null};
-const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const TURN_KEY='hendopoly_turn';
+const DEFAULT_TURN={urls:["turn:aws-global-1.c.rstream.io:3478?transport=udp","turn:aws-global-1.c.rstream.io:3478?transport=tcp","turns:aws-global-1.c.rstream.io:5349?transport=tcp"],username:"v1:1795874515:api:-:8b391e596f2477e4cb88acd4",credential:"Xa+37Qk1jfYEYNO9ohtlFzBhFonis4MEzH6N8MPzrCI="};
+const loadTurn=()=>{try{const t=JSON.parse(localStorage.getItem(TURN_KEY)||'null');if(t&&t.urls&&t.urls.length)return t}catch(e){}return DEFAULT_TURN};
+const turnExp=t=>{const m=/^v1:(\d+):/.exec((t&&t.username)||'');return m?+m[1]*1000:0};
+const buildICE=()=>{const l=[{urls:'stun:stun.l.google.com:19302'}],t=loadTurn();
+ if(t&&t.urls&&t.urls.length)l.push({urls:t.urls,username:t.username||'',credential:t.credential||''});
+ return {iceServers:l}};
+const ICE=buildICE();
+setTimeout(()=>{const e=turnExp(loadTurn());if(e&&e<Date.now())toast('TURN credentials have expired. Open Relay (TURN) settings and paste new ones.')},1500);
+window.turnCfg=function(){const t=loadTurn(),e=turnExp(t);
+ const st=e?(e>Date.now()?'valid for about '+Math.round((e-Date.now())/60000)+' more minutes':'EXPIRED'):'no expiry info';
+ const v=prompt('Paste the TURN JSON from your provider (urls, username, credential).\nCurrent credentials: '+st+'\nLeave empty to remove TURN.','');
+ if(v===null)return;
+ if(!v.trim()){try{localStorage.setItem(TURN_KEY,'{}')}catch(_){}toast('TURN removed. Reload the page.');return}
+ let j;try{j=JSON.parse(v)}catch(_){toast('That is not valid JSON');return}
+ const urls=[].concat(j.urls||j.url||[]);if(!urls.length||!j.username||!j.credential){toast('JSON needs urls, username and credential');return}
+ try{localStorage.setItem(TURN_KEY,JSON.stringify({urls,username:j.username,credential:j.credential}))}catch(_){toast('Could not save settings');return}
+ toast('TURN saved. Reload this page, then create fresh codes.')};
+const mkPC=()=>{const pc=new RTCPeerConnection(ICE);let to=null;
+ pc.onconnectionstatechange=()=>{const c=pc.connectionState;
+  if(c=='connecting'&&!to)to=setTimeout(()=>{if(pc.connectionState!='connected')toast('Still not connected after 30s. Blocked by NAT/firewall, or the TURN credentials were rejected.')},30000);
+  else if(c=='connected'){clearTimeout(to);toast('Peer link established')}
+  else if(c=='failed'){clearTimeout(to);toast('Connection failed (NAT/firewall). Check the relay message when the code was created.')}};
+ return pc};
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s/g,'')))));
 /* compact connection codes: keep only ICE credentials, DTLS fingerprint and candidates (about 10x shorter than the full SDP) */
 function unpack(code){return JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s/g,'')))))}
@@ -1068,7 +1091,13 @@ function apply(p,from){p=JSON.parse(JSON.stringify(p));
 const ref={get:async()=>({exists:true,data:()=>N.D}),set:async d=>{N.D=d;snap()},
  update:async p=>{if(N.host){apply(p,UID);if(p.st)try{if(/"win":\d/.test(p.st))localStorage.removeItem('hendopoly_save');else localStorage.setItem('hendopoly_save',JSON.stringify(N.D))}catch(e){}}else if(N.up&&N.up.readyState=='open'){if(p.seats)N.up.send(JSON.stringify({t:'u',p:{seats:p.seats}}))}else{toast('Not connected to the host');throw new Error('offline')}},
  onSnapshot:cb=>{N.cb=cb;snap();return()=>{N.cb=null}}};
-const ice=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,5000)});
+const ice=pc=>new Promise(r=>{let d=0;const fin=()=>{if(!d){d=1;r()}};if(pc.iceGatheringState=='complete')return fin();
+ pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState=='complete')fin()});
+ pc.addEventListener('icecandidate',e=>{if(e.candidate&&/ typ relay/.test(e.candidate.candidate))setTimeout(fin,1500)});
+ setTimeout(fin,10000)}).then(()=>{const sd=(pc.localDescription&&pc.localDescription.sdp)||'';
+ const t=['host','srflx','relay'].filter(k=>sd.includes(' typ '+k));
+ if(!t.includes('relay'))toast('No relay candidate gathered (TURN unreachable or rejected). Found: '+(t.join(', ')||'none'));
+ else toast('Relay OK. Candidates: '+t.join(', '))});
 const sn=id=>{const s=Object.values((N.D&&N.D.seats)||{}).find(x=>x.id===id);return s?s.name:'A player'};
 function hookHost(ch){let id=null,q=[];
  ch.onmessage=e=>{let m;if(typeof e.data!='string'||e.data.length>60000)return;const nw=Date.now();q=q.filter(t=>nw-t<2000);if(q.push(nw)>40)return;try{m=JSON.parse(e.data)}catch(_){return}
@@ -1096,12 +1125,12 @@ window.rmPl=function(i){if(!N.host||!N.D)return;if(N.rm!==i){N.rm=i;ntR();setTim
 window.kickPeer=function(id){const ch=N.peers[id];if(ch){delete N.peers[id];try{ch.close()}catch(e){}}sendConn();ntR()};
 window.hostGo=function(){if(!NAME.trim()){toast('Enter your name');return}
  N.host=true;N.D={host:UID,seats:{},st:null,v:Date.now(),by:UID,bids:{}};ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);pick()};
-window.ntInvite=async function(){const pc=new RTCPeerConnection(ICE),ch=pc.createDataChannel('g');N.pend={pc,code:''};hookHost(ch);ntR();
+window.ntInvite=async function(){const pc=mkPC(),ch=pc.createDataChannel('g');N.pend={pc,code:''};hookHost(ch);ntR();
  await pc.setLocalDescription(await pc.createOffer());await ice(pc);N.pend.code=enc(pc.localDescription);ntR()};
 window.ntAccept=async function(){const v=(E('#nta')||{}).value;try{await N.pend.pc.setRemoteDescription(unpack(v));N.pend=null;N.tmp={};toast('Connecting...');ntR()}catch(e){toast('Invalid reply code')}};
 window.ntReply=async function(){const c=(E('#ntc')||{}).value||'';if(!NAME.trim()){toast('Enter your name first');return}
  let off;try{off=unpack(c)}catch(e){toast('Invalid host code');return}
- const pc=new RTCPeerConnection(ICE);N.reply='';
+ const pc=mkPC();N.reply='';
  pc.ondatachannel=e=>{const ch=e.channel;N.up=ch;N.last=Date.now();ch.onopen=()=>{N.last=Date.now();ch.send(JSON.stringify({t:'hi',id:UID}))};
   ch.onmessage=m=>{let x;N.last=Date.now();try{x=JSON.parse(m.data)}catch(_){return}if(x.t=='q')return;if(x.t=='m'||x.t=='rs'||x.t=='dc'||x.t=='c'){if(window.onEv)window.onEv(x);return}if(x.t=='r'){if(window.onRpcReply)window.onRpcReply(x);return}if(x.t!='d')return;N.D=x.d;N.conn=x.d.on||{};
    if(!ROOM){ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);N.open=false;ntR();if(ME<0){if(N.D.st)window.reclaimSeat();else pick()}}else{snap();if(ME<0&&N.D&&N.D.st)window.reclaimSeat()}};
@@ -1124,7 +1153,7 @@ function ntR(){let m=E('#nt');if(!m){m=document.createElement('div');m.id='nt';m
  }else{h=`<h3>Join a game</h3>`+(N.reply?`<b>Your reply code (send to the host)</b>${ta('#nto',N.reply,1)}<button class="btn g" onclick="ntCopy('#nto')">Copy</button><div class=log>Waiting for the host to connect you...</div>`:`<div class=log>Paste the code you got from the host.</div>${ta('#ntc',N.tmp['#ntc'],0,'Paste host code here')}<button class=btn onclick=ntReply()>Create reply code</button>`)}
  m.innerHTML=`<div class=tc style="max-width:460px">${h}<div style="text-align:center;margin-top:8px"><button class="btn g" onclick=ntClose()>Close</button></div></div>`}
 const m0=window.menu;window.menu=function(){if(ROOM)return m0.apply(this,arguments);$('#tl').innerHTML='';lobbyBoard();
- $('#p').innerHTML=`<div class=box><b>Online game (peer-to-peer)</b><div class=log>No server: one player hosts, the others connect directly to the host.</div><input id=nm value="${NAME}" placeholder="Your name" oninput="NAME=this.value" style="width:100%;box-sizing:border-box;margin:6px 0;padding:8px"><button class=btn onclick=hostGo()>Host a new game</button><button class="btn g" onclick="NAME.trim()?(N_.open=1,ntRn()):toast('Enter your name')">Join a game</button>${svH()}</div>`};
+ $('#p').innerHTML=`<div class=box><b>Online game (peer-to-peer)</b><div class=log>No server: one player hosts, the others connect directly to the host.</div><input id=nm value="${NAME}" placeholder="Your name" oninput="NAME=this.value" style="width:100%;box-sizing:border-box;margin:6px 0;padding:8px"><button class=btn onclick=hostGo()>Host a new game</button><button class="btn g" onclick="NAME.trim()?(N_.open=1,ntRn()):toast('Enter your name')">Join a game</button><button class="btn g" onclick="turnCfg()">⚙ Relay (TURN) settings</button>${svH()}</div>`};
 window.N_=N;window.IS_AUTH=()=>!ROOM||N.host;window.ntRn=ntR;
 const nb=document.createElement('button');nb.className='btn';nb.style.cssText='position:fixed;left:10px;bottom:10px;z-index:90;margin:0;display:none';document.body.appendChild(nb);
 nb.onclick=()=>{if(!N.host){N.reply='';N.tmp={}}N.open=true;ntR()};
