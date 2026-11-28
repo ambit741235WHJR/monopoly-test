@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Monopoly</title>
+<style>
+:root{--bg:#f4f1ea;--fg:#1f2937;--card:#fff;--line:#9ca3af;--bd:#cfe8d3;--ac:#2563eb;--mut:#6b7280;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111827;--fg:#e5e7eb;--card:#1f2937;--line:#4b5563;--bd:#14301f;--ac:#60a5fa;--mut:#9ca3af;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111827;--fg:#e5e7eb;--card:#1f2937;--line:#4b5563;--bd:#14301f;--ac:#60a5fa;--mut:#9ca3af;color-scheme:dark}
+html,body{margin:0}body{background:var(--bg);color:var(--fg);font-family:Inter,system-ui,sans-serif;max-width:640px;margin:auto;padding:8px}
+#b{display:grid;grid-template:repeat(11,1fr)/repeat(11,1fr);aspect-ratio:1;background:var(--bd);border:2px solid var(--fg);direction:ltr}
+.sq{border:1px solid var(--line);background:var(--card);font-size:clamp(5px,1.7vw,10px);display:flex;flex-direction:column;overflow:hidden;line-height:1.15;text-align:center;min-width:0}
+#c{grid-area:2/2/11/11;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,5vw,30px);font-weight:700;direction:ltr;flex-direction:column}
+.btn{font:inherit;padding:10px 14px;margin:4px 4px 0 0;border:0;border-radius:10px;background:var(--ac);color:#fff;cursor:pointer}
+.btn.g{background:var(--mut)}.btn.r{background:#dc2626}.btn:disabled{opacity:.4}
+.box{background:var(--card);border-radius:12px;padding:10px;margin-top:8px}
+.pl{display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:14px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px}
+.dice{font-size:44px;line-height:1}.log{font-size:13px;color:var(--mut)}.log div:first-child{color:var(--fg);font-weight:700}
+.mr{display:flex;align-items:center;gap:4px;font-size:13px;padding:3px 0;border-bottom:1px solid var(--line)}
+.mr b{flex:1}.mr button{font:inherit;padding:4px 8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+body{max-width:680px;padding:4px}
+@media(min-width:900px){body{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;align-items:start}}
+.sq{font-size:clamp(6px,2.05vw,13px)}
+.pl{padding:6px 8px;border-radius:12px;margin-bottom:4px;cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
+.pl.on{box-shadow:inset 0 0 0 2px var(--c)}
+.av{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;margin-inline-end:8px;flex:none}
+.pi{flex:1;display:flex;flex-direction:column}.pi small{color:var(--mut)}
+.dice{font-size:60px;text-align:center}.rl{animation:sh .22s infinite}
+@keyframes sh{0%{transform:rotate(-14deg) translateY(0)}50%{transform:rotate(14deg) translateY(-10px)}100%{transform:rotate(-14deg) translateY(0)}}
+.busy .btn{pointer-events:none;opacity:.4}
+#bw{position:relative;direction:ltr}#tl{position:absolute;inset:0;pointer-events:none}
+#c{gap:clamp(4px,1.5vw,12px);font-weight:400;font-size:clamp(10px,2.5vw,16px)}
+.dice{display:flex;gap:clamp(8px,2.5vw,18px);font-size:inherit}.cs{font-weight:700}.cl{color:var(--mut);text-align:center;padding:0 8%}
+.die{width:clamp(38px,10.5vw,80px);aspect-ratio:1;background:#fff;border-radius:18%;box-shadow:0 4px 10px #0006,inset 0 -4px 0 #0002;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:13%;gap:5%}
+.die i{border-radius:50%}.die i.on{background:#1f2937;box-shadow:inset 0 -2px 2px #0006}
+.rl .die{animation:tm .3s linear infinite}@keyframes tm{50%{transform:rotate(180deg) scale(1.12)}100%{transform:rotate(360deg)}}
+.pw{position:absolute;width:5.2%;transform:translate(-50%,-82%);transition:left .19s linear,top .19s linear;filter:drop-shadow(0 2px 2px #0007);z-index:3}
+.pw svg{display:block;width:100%}.pw.cur{z-index:4}.pw.mv svg{animation:hop .19s linear infinite}
+@keyframes hop{50%{transform:translateY(-30%)}}
+#tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(74%,340px);background:var(--card);color:var(--fg);border:2px solid var(--fg);border-radius:14px;padding:10px;z-index:10;pointer-events:none;box-shadow:0 8px 24px #0007;direction:ltr;font-size:clamp(11px,2.7vw,14px);text-align:left}
+#tip[hidden]{display:none}.tb{height:10px;border-radius:6px;margin-bottom:6px}.tr{display:flex;justify-content:space-between;padding:2px 0;border-bottom:1px solid var(--line)}.td{line-height:1.8}.to{margin-top:6px;color:var(--mut)}
+.sq{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+#tm{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:50;padding:10px;direction:ltr}#tm[hidden]{display:none}
+.tc{background:var(--card);color:var(--fg);border-radius:18px;width:min(100%,620px);max-height:92vh;overflow:auto;padding:12px;box-shadow:0 10px 40px #000a}
+.tc h3{margin:0 0 8px;text-align:center}.tcols{display:flex;gap:6px;align-items:stretch}.tmid{align-self:center;font-size:22px}
+.tcol{flex:1;min-width:0;background:var(--bg);border-radius:14px;padding:8px;border-top:4px solid var(--c)}
+.th{display:flex;align-items:center;gap:6px;margin-bottom:6px;font-size:13px}.th small{color:var(--mut)}
+.tl2{max-height:34vh;overflow:auto}
+.tp{display:flex;align-items:center;gap:4px;font-size:12px;padding:5px;border-radius:8px;margin-bottom:3px;cursor:pointer;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.tp.sel{box-shadow:inset 0 0 0 2px var(--c);font-weight:700}.tp.dis{opacity:.4;pointer-events:none}
+.tcol input{width:100%;box-sizing:border-box;font:inherit;padding:6px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
+.hs{font-size:20px;background:none;border:0;cursor:pointer;margin-inline-start:6px;padding:0 2px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}.tabs button{flex:1;font:inherit;font-size:13px;padding:7px 2px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}.tabs button.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.f3{display:flex;gap:4px;margin:6px 0}.f3 label{flex:1;font-size:11px;min-width:0}.tcol input[type=range]{padding:0;margin:4px 0}.ask{margin-top:6px;font-size:12px;background:var(--card);padding:6px;border-radius:8px}
+#ip{position:fixed;z-index:60;width:220px;background:var(--card);color:var(--fg);border:2px solid var(--fg);border-radius:12px;padding:8px;font-size:12px;line-height:1.7;pointer-events:none;box-shadow:0 6px 20px #0008;direction:ltr}#ip[hidden]{display:none}
+.chip{display:inline-block;font-style:normal;font-size:10px;padding:1px 5px;border-radius:7px;color:#fff;margin:2px 0 0 3px}
+#ts{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:8px 14px;border-radius:10px;z-index:80;font-size:13px;max-width:90vw;text-align:center}#ts[hidden]{display:none}
+.sr{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}.sr small{color:var(--mut);font-size:11px}.dd{position:relative;flex:none}.tvo{display:flex;justify-content:space-between;gap:28px;min-width:240px;box-sizing:border-box;padding:10px 14px;margin:6px auto;border-radius:10px;border:2px solid #ffffff30;background:#ffffff10;color:#fff;font:inherit;cursor:pointer}.tvo.on{border-color:#4d84de;background:#4d84de40}#ol{margin-top:8px}.vcm{background:#ffffff26;border-radius:.55em;padding:.12em .55em;font-size:.62em;font-weight:700;letter-spacing:.04em}#pk,#tq,#tv{position:fixed;inset:0;z-index:300;background:#080e18f0;display:flex;align-items:center;justify-content:center;padding:16px}.pkb{text-align:center;color:#fff}.pkt{font-weight:600;margin-bottom:24px;font-size:15px}.pkg{display:grid;grid-template-columns:repeat(4,64px);gap:18px 20px;justify-content:center;align-items:center;justify-items:center;margin-bottom:28px}.pkc{width:38px;height:38px;border-radius:50%;border:0;cursor:pointer;padding:0;transition:all .15s;display:flex;align-items:center;justify-content:center;gap:5px}.pkc.on{width:54px;height:54px;box-shadow:0 0 24px 8px color-mix(in srgb,var(--g) 60%,transparent)}.pkc.tk{opacity:.2;cursor:not-allowed}.pkc i{width:10px;height:10px;border-radius:50%;background:radial-gradient(circle at 60% 62%,#111 0 38%,#fff 42%)}.pkj{background:#4d84de;color:#fff;border:0;border-radius:10px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer;display:block;margin:0 auto}.pkx{background:none;border:0;color:#aaa;margin-top:12px;cursor:pointer;font:inherit;font-size:13px}.oi{display:flex;align-items:center;gap:8px;padding:8px 10px;margin-bottom:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.oi.drag{opacity:.85;box-shadow:0 4px 14px #0006;cursor:grabbing}.oi b{flex:1}.oh{color:var(--mut)}
+.ddh{font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);min-width:100px;text-align:left}
+.ddl{position:absolute;left:0;top:100%;margin-top:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 18px #0006;z-index:20;min-width:100%;overflow:hidden}.ddi{padding:9px 12px;cursor:pointer}.ddi.on{background:var(--ac);color:#fff}
+#am{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:55;padding:10px;direction:ltr}#am[hidden]{display:none}
+</style><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Nunito:wght@400;700;800;900&family=Oswald:wght@500;600&display=swap" rel="stylesheet"><style>html:root:root{--bg:#0a131e;--fg:#f0f8ff;--card:#162433;--line:#ffffff22;--bd:#0d1926;--ac:#3a75ed;--mut:#9fb9d0;color-scheme:dark}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#1b3657 0,#0a131e 60%) fixed,#0a131e;color:var(--fg)}
+@media(min-width:900px){body{max-width:1320px;grid-template-columns:minmax(0,1fr) 380px;gap:18px;padding:12px}#bw{width:min(100%,calc(100vh - 28px));justify-self:center}}
+#b{background:#0d1926;border:1px solid #ffffff1c;border-radius:16px;gap:3px;padding:3px;box-shadow:0 12px 40px #0009}
+.sq{background:linear-gradient(165deg,#223a53,#152535);border:1px solid #ffffff14;border-radius:7px;color:#f0f8ff;font-weight:700}#c{background:radial-gradient(circle at 50% 40%,#1d3957 0,#0f1d2b 70%);border-radius:12px;gap:10px;padding:8px;overflow:hidden}
+.die{box-shadow:0 8px 18px #0008,inset 0 -5px 0 #0002,inset 0 2px 0 #fff}.die i.on{background:#162433}
+#c .box{background:none;border:0;box-shadow:none;padding:0;margin:0;text-align:center}@media(min-width:900px){#c .cs{display:none}}#c #lg{max-height:132px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent)}
+#c #lg div{color:#d3e5f5;font-size:12.5px;padding:1px 0}#c #lg div:first-child{color:#fff}
+.box{background:var(--card);border:1px solid #ffffff12;border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 6px 20px #0005}
+.bt{text-align:center;color:var(--mut);font-weight:700;margin-bottom:8px}
+.btn{background:linear-gradient(180deg,#5c99f6,#285fd9);border-radius:12px;padding:10px 18px;font-weight:600;box-shadow:0 4px 14px #3a75ed55;transition:transform .12s,filter .12s}
+.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn.g{background:#ffffff1a;box-shadow:none}.btn.r{background:linear-gradient(180deg,#f7835f,#e0553a);box-shadow:0 4px 14px #e0553a55}
+.bkb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:10px;padding:11px;border:0;border-radius:12px;background:linear-gradient(180deg,#f7835f,#e0553a);color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 4px 14px #e0553a55}
+.pl{background:#ffffff0a;border-radius:12px;padding:10px 12px;margin-bottom:6px;border-inline-start:4px solid transparent;box-shadow:none}.pl.on{background:#ffffff18;border-inline-start-color:var(--c)}
+.av{font-size:0;position:relative;box-shadow:inset 0 -3px 0 #0003}
+.av::before,.av::after{content:'';position:absolute;top:36%;width:27%;height:27%;border-radius:50%;background:radial-gradient(circle at 62% 58%,#111 0 38%,#fff 42%)}.av::before{left:18%}.av::after{right:18%}
+.pw{width:4.6%;transform:translate(-50%,-50%)}
+.hs{width:30px;height:30px;border-radius:50%;background:#3a75ed;font-size:14px;display:flex;align-items:center;justify-content:center}
+.chip{font-size:11px;padding:3px 9px;border-radius:999px;font-weight:600}
+.mr{border-bottom:1px solid #ffffff12}.mr button,.ddh{background:#ffffff12;border:1px solid #ffffff22}
+#tm,#am{background:#040b1299;backdrop-filter:blur(4px)}
+.tc{background:linear-gradient(180deg,#1a2c3f,#122130);border:1px solid #ffffff1a;border-radius:20px;box-shadow:0 20px 60px #000b}
+.tc h3{color:var(--mut);font-size:15px}.tcol{background:#ffffff08;border-radius:14px}.tp{background:#ffffff0c;box-shadow:inset 0 0 0 1px #ffffff1a;border-radius:10px}
+.tcol input,.ask input,.sr select,input[type=text],input[type=number]{background:#ffffff10;color:var(--fg);border:1px solid #ffffff22;border-radius:10px}
+.tabs button.on{background:#3a75ed;border-color:#3a75ed}
+.bar{height:8px;background:#ffffff18;border-radius:6px;overflow:hidden;margin:8px 0 12px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#5c99f6,#8e79f9);transition:width .25s linear}
+.ask .btn{min-width:78px;line-height:1.25}.ask .btn small{display:block;opacity:.75;font-weight:400}
+#ts{background:#1f3a55;border:1px solid #ffffff22;border-radius:999px;padding:10px 18px;box-shadow:0 8px 24px #000a}
+#tip,#ip{background:#162433;color:#f0f8ff;border:1px solid #ffffff22;border-radius:14px}
+.tc .tb{height:4px;margin:6px auto;width:60%}::-webkit-scrollbar{width:8px}::-webkit-scrollbar-thumb{background:#ffffff2a;border-radius:8px}
+</style><style>#b{grid-template-columns:var(--t,1.45fr) repeat(10,1fr) var(--t,1.45fr);grid-template-rows:var(--t,1.45fr) repeat(10,1fr) var(--t,1.45fr);aspect-ratio:1}
+.sq{display:block;position:relative;container-type:size}
+.in{position:absolute;left:0;top:0;width:100cqw;height:100cqh;display:flex;flex-direction:column;overflow:visible;line-height:1.15;text-align:center;font-size:clamp(7px,14cqw,11px)}
+.sq.sdl .in{width:100cqh;height:100cqw;font-size:clamp(7px,14cqh,11px);transform-origin:0 0;transform:translate(0,100cqh) rotate(-90deg)}
+.sq.sdr .in{width:100cqh;height:100cqw;font-size:clamp(7px,14cqh,11px);transform-origin:0 0;transform:translate(100cqw,0) rotate(90deg)}
+@media(min-width:900px){body{max-width:none;grid-template-columns:min(calc(100vh - 24px),calc(100vw - 420px)) 380px;justify-content:center;gap:16px;padding:12px 8px}#bw{width:100%}}
+.sq{overflow:visible}
+
+/* ===== Richup-style board ===== */
+html:root:root body{background:#0f151d}
+#bw{font-family:Nunito,Inter,system-ui,sans-serif}
+#b{container-type:inline-size;background:none;border:0;box-shadow:none;border-radius:0;padding:0;gap:3px;grid-template-columns:var(--t) repeat(10,1fr) var(--t);grid-template-rows:var(--t) repeat(10,1fr) var(--t)}
+.sq{background:none;border:0;border-radius:0;box-shadow:none;color:#fff;font-weight:700;overflow:visible}
+.sq .in{border-radius:.5em;font-size:clamp(6px,17cqw,15px);line-height:1.1;align-items:center;overflow:visible;text-align:center}
+.sq.sdl .in{width:100cqh;height:100cqw;font-size:clamp(6px,17cqh,15px);transform-origin:0 0;transform:translate(100cqw,0) rotate(90deg)}
+.sq.sdr .in{width:100cqh;height:100cqw;font-size:clamp(6px,17cqh,15px);transform-origin:0 0;transform:translate(0,100cqh) rotate(-90deg)}
+.sq.sdb .in,.sq.sdt .in{transform:none}
+
+.sq.cor .in{font-size:clamp(6px,11.3cqw,15px);justify-content:center;transform:none}
+.pp .in{background:#2a3d45}
+.sp .in,.cor .in{background:linear-gradient(145deg,#25294b,#26374d)}
+.rr .in{background:linear-gradient(180deg,#34426a,#5b6fa8)}.t1.big{font-size:4em;margin-bottom:.1em}.rr .t1,.ut .t1{font-size:3.9em;margin-top:0;margin-bottom:.1em}
+.ut .in{background:linear-gradient(180deg,#176280,#4a8199)}.sq.hos0 .in{background:linear-gradient(180deg,#1b6b5c,#4fa892)}.sq.cas0 .in{background:linear-gradient(180deg,#7a2040,#b9506f)}
+.bgl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+.bgl svg{position:absolute;left:-14%;top:-14%;width:128%;height:128%;filter:blur(.9em);opacity:.62}
+.bgl::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0f151d22,#0f151d55)}
+.in>*:not(.bgl):not(.fgb):not(.jt):not(.jb){position:relative;z-index:1}.jt,.jb{z-index:1}
+.fgb{position:absolute;left:50%;top:0;width:46%;aspect-ratio:1;transform:translate(-50%,-50%);z-index:3;filter:drop-shadow(0 1px 2px #0007)}
+
+.fgb svg{display:block;width:100%;height:100%}
+.t1{display:flex;font-size:2.5em;line-height:1;margin-top:.45em;justify-content:center}
+.t1 svg{width:1em;height:1em}
+.t2{font-family:Oswald,"Arial Narrow",Nunito,sans-serif;font-weight:500;font-size:1.25em;line-height:1.05;padding:0 .2em;max-width:100%;overflow-wrap:anywhere;text-wrap:balance}
+.t2.lg{font-size:1.02em}
+.pad{flex:0 0 21%}.fl1{flex:1}
+.t3{flex:0 0 27%;width:100%;display:flex;align-items:center;justify-content:center;border-radius:.55em;font-size:.9em;letter-spacing:.05em}
+.pill{background:#ffffff2e;border-radius:.4em;padding:.2em .5em;font-weight:800;font-size:1.2em;line-height:1.1;white-space:nowrap}
+.pill i{font-style:normal;font-weight:400;opacity:.85;margin-left:.06em}
+.t3.own{background:linear-gradient(180deg,color-mix(in srgb,var(--oc) 50%,#fff),color-mix(in srgb,var(--oc) 66%,#fff));box-shadow:inset 0 1px 0 #fff6}
+.sp .in{justify-content:center;gap:.45em}
+.sp .t1{margin-top:0}
+.tx0 .in{gap:.2em}.tx{font-size:1.25em;font-weight:800;color:#a6bac0}
+.cn{display:flex;flex-direction:column;align-items:center;gap:.55em;font-size:1.35em;z-index:1}
+.cn svg{width:2.7em;height:2.7em}.cn b{font-weight:800}
+.stx{width:86%;z-index:1}.stx svg{display:block;width:100%}
+.jt{position:absolute;top:11%;left:0;right:0;text-align:center;color:#abbcc8;font-weight:800;font-size:1.25em}
+.jb{position:absolute;left:0;bottom:0;width:67%;height:66%;border-radius:.5em;background:#607d8b;overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.jb::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 5.7%,#d7dcdf 5.7% 10.3%);-webkit-mask-image:linear-gradient(#000 55%,transparent);mask-image:linear-gradient(#000 55%,transparent)}
+.jb span{position:relative;font-weight:800;font-size:1.25em;padding-bottom:.35em}
+#c{background:none;border-radius:0}
+.dice{align-items:center}
+.die{--ds:11cqw;width:var(--ds);height:var(--ds);perspective:520px;background:none;box-shadow:none;padding:0;display:block;border-radius:0;aspect-ratio:auto;position:relative;--h:calc(var(--ds)/2)}
+.cube{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-50deg) rotateY(-26deg)}
+.die.k0 .cube{transform:rotateX(-50deg) rotateY(28deg) rotateZ(4deg)}
+.fc{position:absolute;inset:0;border-radius:24%;background:linear-gradient(145deg,#fff,#dcdce2);box-shadow:inset 0 0 .5em #0003}
+.fT{transform:rotateX(90deg) translateZ(var(--h));background:linear-gradient(145deg,#fff,#f0f3f5)}
+.fF{transform:translateZ(var(--h))}.fR{transform:rotateY(90deg) translateZ(var(--h));background:linear-gradient(145deg,#e9ecee,#cfcfd6)}
+.fB{transform:rotateY(180deg) translateZ(var(--h))}.fL{transform:rotateY(-90deg) translateZ(var(--h));background:linear-gradient(145deg,#e9ecee,#cfcfd6)}.fD{transform:rotateX(-90deg) translateZ(var(--h))}
+.df{position:absolute;inset:0;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:17%;gap:4%}
+.df i{border-radius:50%}.df i.on{background:#111;box-shadow:inset 0 -2px 2px #0006}
+.rl .die{animation:none}.rl .cube{animation:cs .34s linear infinite}
+@keyframes cs{from{transform:rotateX(-50deg) rotateY(-26deg)}to{transform:rotateX(310deg) rotateY(334deg)}}
+
+.t2{font-family:Oswald,"Roboto Condensed","Arial Narrow",Nunito,sans-serif;overflow-wrap:normal;word-break:normal;hyphens:none}
+.t2.lg{font-size:1.05em}.t2.lg2{font-size:.9em}
+.bgl svg{opacity:.4;filter:blur(.9em) saturate(.75)}
+.bgl::after{background:linear-gradient(180deg,#0f151d33,#0f151d66)}
+.die{--ds:8.6cqw}.dice{gap:clamp(14px,3.6cqw,32px)}
+
+.t2{font-size:1.35em}.t2.lg{font-size:1.15em}.t2.lg2{font-size:.95em}
+.dice{margin-bottom:.9em}
+
+#am{background:#040b1299}
+.ac{background:#121e2b;color:#fff;border-radius:14px;width:min(100%,800px);max-height:94vh;overflow:auto;padding:22px 28px 28px;box-shadow:0 20px 60px #000c;font-family:Nunito,Inter,system-ui,sans-serif}
+.at0{text-align:center;color:#b3c3d3;font-size:15px;font-weight:600}
+.ah{display:flex;align-items:center;justify-content:center;gap:14px;font-size:30px;font-weight:600;margin:18px 0 24px}
+.ai{display:flex;width:34px;height:34px;font-size:34px}.ai svg{width:34px;height:34px}
+.ab2{display:flex;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.al0{flex:1 1 300px;min-width:0}
+.lb{color:#cfdbe6;font-size:15px;font-weight:700}
+.cb2{font-size:32px;font-weight:300;margin:6px 0 18px;display:flex;align-items:center;gap:12px}
+.by{font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:6px;color:#cad9e6}.by i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.ac .bar{height:16px;background:#0a131c;border-radius:9px;margin:0 0 6px;overflow:hidden}
+.ac .bar i{background:#fff;border-radius:9px;box-shadow:0 0 10px #fff8}
+.en{display:flex;justify-content:flex-end;align-items:center;gap:6px;color:#cad9e6;font-size:14px;font-weight:700;margin-bottom:22px}
+.al{font-size:15px;font-weight:700;margin:6px 0 10px;color:#e0e9f3}.al small{color:#94a7b8;font-weight:600}
+.bbs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.bb{background:linear-gradient(180deg,#4f7fe8,#3f7ad4);color:#fff;border:0;border-radius:7px;padding:8px 16px;min-width:64px;font-family:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.bb b{font-size:17px;font-weight:800}.bb small{font-size:13px;opacity:.9;font-weight:700}
+.bb:disabled{opacity:.4;cursor:not-allowed}.bb:not(:disabled):hover{filter:brightness(1.12)}
+.hb{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.hb input{background:#0a131c;border:1px solid #ffffff22;color:#fff;border-radius:7px;padding:10px 12px;font-size:16px;width:170px;font-family:inherit}
+.hn{color:#94a7b8;font-size:13px;margin-top:8px}
+.deed{flex:0 0 250px;min-height:340px;background:linear-gradient(90deg,#3a3f68 0%,#455e70 88%,#4a5486 100%);border-radius:10px;padding:16px 14px;display:flex;flex-direction:column;box-shadow:0 6px 20px #0006}
+.deed h4{margin:0 0 12px;text-align:center;font-family:Oswald,"Roboto Condensed","Arial Narrow",sans-serif;font-weight:500;font-size:30px;letter-spacing:.01em}
+.dh{display:flex;justify-content:space-between;color:#c2d3e0;font-size:14px;margin-bottom:6px}.dh u{text-decoration:underline;text-underline-offset:3px}
+.dr{display:flex;justify-content:space-between;padding:5px 0;font-size:15px;font-weight:600}.dr b{font-weight:700}
+.dft{margin-top:auto;border-top:1px solid #ffffff22;padding-top:12px;display:flex;justify-content:space-around;text-align:center;gap:6px}
+.dft>div{display:flex;flex-direction:column;gap:2px;font-size:15px}.dft small{color:#d4e2ee;font-size:13px}.dft b{font-weight:700;font-size:16px}
+@media(max-width:640px){.ac{padding:16px}.deed{flex:1 1 100%;min-height:0}.ah{font-size:24px}}
+</style><style>
+#tip.pin{pointer-events:auto;max-height:92%;overflow:auto;border-color:#5c99f6;box-shadow:0 12px 40px #000c}
+#tip .acts{display:flex;justify-content:center;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid #ffffff22}
+#tip .acts button{font:inherit;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:58px;padding:7px 10px;border:0;border-radius:12px;background:#3a75ed;color:#fff;cursor:pointer;box-shadow:0 3px 10px #3a75ed55}
+#tip .acts button:disabled{opacity:.35;cursor:not-allowed;box-shadow:none;background:#ffffff1a}
+#tip .acts button:not(:disabled):hover{filter:brightness(1.15)}
+#tip .acts .ic2{font-size:22px;line-height:1;position:relative}
+#tip .acts .ic2 sup{position:absolute;right:-10px;top:-7px;font-size:12px;font-weight:800;color:#fff;background:#e0553a;border-radius:6px;padding:0 3px}
+#tip .acts small{font-size:11px;opacity:.9}
+</style><style>#ll{display:none}@media(min-width:1180px){body{grid-template-columns:240px min(calc(100vh - 24px),calc(100vw - 240px - 380px - 48px)) 380px}#ll{display:block;grid-column:1;grid-row:1;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow:auto}#bw{grid-column:2;grid-row:1}#p{grid-column:3;grid-row:1}#ll #lg{max-height:none;overflow:visible;-webkit-mask-image:none;mask-image:none;margin:0}#ll #lg div{font-size:13px;padding:3px 0;border-bottom:1px solid #ffffff12;line-height:1.35}#ll #lg div:last-child{border-bottom:0}}</style><style>:root{--bg:#0a1020;--card:#121b33;--ac:#3b82f6;--mut:#9fb0d0}body{background:#0a1020!important}.sq.sp .in,.sq.cor .in{background-image:linear-gradient(145deg,#1b2a4d,#243560)!important}.pw{width:3.9%!important}.hp{display:block}.pw.mv svg{animation:none!important}.pw.mv .hp{animation:hop .19s linear infinite}.av::before,.av::after{display:none!important}.av{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M98.5 62C75 50 62 46 50 50C38 54 25 56 1.5 62A50 50 0 1 1 98.5 62Z' fill='%23000' opacity='.12'/%3E%3Ccircle cx='68.2' cy='28.5' r='14' fill='%23fff'/%3E%3Ccircle cx='31' cy='28.5' r='14' fill='%23fff'/%3E%3Ccircle cx='68.2' cy='22.9' r='5' fill='%23111'/%3E%3Ccircle cx='31.4' cy='22.9' r='5' fill='%23111'/%3E%3C/svg%3E")!important;background-size:100% 100%!important;background-repeat:no-repeat!important;box-shadow:none!important}.bt.mph{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:0;padding:4px 0;background:none;border:0;font:inherit;font-weight:700;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}.bt.mph:hover{color:var(--fg)}.bt.mph svg{width:18px;height:18px;flex:none;transition:transform .18s}.bt.mph.cl svg{transform:rotate(180deg)}.mpb{margin-top:8px}
+</style></head><body>
+<script>
+/* Background-proof timers: setTimeout/setInterval run in a Web Worker (not throttled when the tab is hidden); falls back to native timers. */
+(function(){try{
+ const src="const t={};onmessage=e=>{const d=e.data;if(d.c){clearTimeout(t[d.id]);clearInterval(t[d.id]);delete t[d.id];return}if(d.i)t[d.id]=setInterval(()=>postMessage(d.id),d.ms);else t[d.id]=setTimeout(()=>{postMessage(d.id);delete t[d.id]},d.ms)}";
+ const w=new Worker(URL.createObjectURL(new Blob([src],{type:'text/javascript'})));let n=1e9;const cb={};
+ w.onmessage=e=>{const o=cb[e.data];if(!o)return;if(!o.i)delete cb[e.data];try{o.f()}catch(err){console.error(err)}};
+ const st=window.setTimeout.bind(window),si=window.setInterval.bind(window),ct=window.clearTimeout.bind(window),ci=window.clearInterval.bind(window);
+ const mk=i=>(f,ms,...a)=>{if(typeof f!='function')return (i?si:st)(f,ms);const id=++n;cb[id]={i,f:()=>f(...a)};w.postMessage({id,ms:Math.max(0,+ms||0),i});return id};
+ const cl=nat=>id=>{if(id>=1e9){delete cb[id];w.postMessage({id,c:1})}else nat(id)};
+ window.setTimeout=mk(false);window.setInterval=mk(true);window.clearTimeout=cl(ct);window.clearInterval=cl(ci);
+}catch(e){}
+/* keep the screen on so a phone does not go to sleep mid-game */
+let wl=null;const req=async()=>{try{if(navigator.wakeLock&&document.visibilityState=='visible')wl=await navigator.wakeLock.request('screen')}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible')req()});addEventListener('pointerdown',req,{once:true});req();
+})();
+</script>
+<div id="ll"></div><div id="bw"><div id="b"><div id="c"></div></div><div id="tl"></div><div id="tip" hidden></div></div><div id="p"></div>
+<script>
+/* No-Limit Texas Hold'em engine. Pure logic: no DOM, no Monopoly code, no dependencies.
+   Money is the players' real Monopoly balance (integers). The engine never touches balances:
+   it returns deltas that the host applies atomically (see takePayout). */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.Poker = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+  const CATS = ['High Card', 'One Pair', 'Two Pair', 'Three of a Kind', 'Straight', 'Flush',
+    'Full House', 'Four of a Kind', 'Straight Flush', 'Royal Flush'];
+  const COMMISSION_PCT = 10;
+  // card = 0..51 ; rank 2..14 (14 = Ace) ; suit 0..3
+  const rank = c => c % 13 + 2, suit = c => Math.floor(c / 13);
+
+  function rng(n) { // secure, unbiased integer in [0,n)
+    const cr = (typeof crypto !== 'undefined' && crypto.getRandomValues) ? crypto : require('crypto').webcrypto;
+    const a = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n;
+    do { cr.getRandomValues(a); } while (a[0] >= lim);
+    return a[0] % n;
+  }
+  function shuffle() {
+    const d = [...Array(52).keys()];
+    for (let i = 51; i > 0; i--) { const j = rng(i + 1); [d[i], d[j]] = [d[j], d[i]]; }
+    return d;
+  }
+
+  // ---------- hand evaluation ----------
+  const cmp = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) { const d = (a[i] || 0) - (b[i] || 0); if (d) return d; } return 0; };
+  function eval5(cs) {
+    const r = cs.map(rank).sort((a, b) => b - a), fl = cs.every(c => suit(c) === suit(cs[0]));
+    let st = 0;
+    if (new Set(r).size === 5) { if (r[0] - r[4] === 4) st = r[0]; else if (r[0] === 14 && r[1] === 5) st = 5; }
+    const cnt = {}; r.forEach(x => cnt[x] = (cnt[x] || 0) + 1);
+    const g = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a] || b - a);
+    const sh = g.map(x => cnt[x]).join('');
+    if (st && fl) return [st === 14 ? 9 : 8, st];
+    if (sh === '41') return [7, ...g];
+    if (sh === '32') return [6, ...g];
+    if (fl) return [5, ...r];
+    if (st) return [4, st];
+    if (sh === '311') return [3, ...g];
+    if (sh === '221') return [2, ...g];
+    if (sh === '2111') return [1, ...g];
+    return [0, ...r];
+  }
+  function evaluate(cs) { // best 5 of 5..7 cards
+    let best = null; const n = cs.length;
+    (function go(s, pick) {
+      if (pick.length === 5) { const v = eval5(pick); if (!best || cmp(v, best) > 0) best = v; return; }
+      for (let i = s; i < n; i++) { pick.push(cs[i]); go(i + 1, pick); pick.pop(); }
+    })(0, []);
+    return best;
+  }
+
+  // ---------- helpers ----------
+  const err = e => ({ ok: false, error: e });
+  const canAct = p => !p.folded && !p.allIn;
+  const idx = (s, id) => s.players.findIndex(p => p.id === id);
+  function nextIdx(s, from, pred) {
+    const n = s.players.length;
+    for (let k = 1; k <= n; k++) { const i = (from + k) % n; if (pred(s.players[i])) return i; }
+    return -1;
+  }
+  function commit(p, x) { p.stack -= x; p.round += x; p.total += x; if (p.stack === 0) p.allIn = true; }
+
+  // ---------- setup ----------
+  // opts: {players:[{id,balance}], button, owner (casino owner id), unit (default 1), deck (tests only)}
+  function create(o) {
+    if (!o || !Array.isArray(o.players) || o.players.length < 2) throw new Error('At least 2 players required');
+    if (new Set(o.players.map(p => p.id)).size !== o.players.length) throw new Error('Duplicate player ids');
+    if (o.owner === undefined || o.owner === null) throw new Error('Casino owner required');
+    const unit = o.unit || 1;
+    o.players.forEach(p => { if (!Number.isInteger(p.balance) || p.balance < unit) throw new Error('Invalid balance for ' + p.id); });
+    const n = o.players.length, button = (o.button || 0) % n;
+    const s = {
+      unit, owner: o.owner, button, street: 0, board: [], currentBet: 0, minRaise: o.raiseMin || unit, rmin: o.raiseMin || unit, fixedRaise: !!o.raiseMin, toAct: button,
+      seq: 0, done: false, paid: false, result: null, deck: o.deck ? o.deck.slice() : shuffle(),
+      players: o.players.map(p => ({ id: p.id, stack: p.balance, total: 0, round: 0, folded: false, allIn: false, acted: false, last: null, cards: [] }))
+    };
+    for (let r = 0; r < 2; r++) for (let k = 1; k <= n; k++) s.players[(button + k) % n].cards.push(s.deck.shift());
+    advance(s);
+    return s;
+  }
+
+  // ---------- actions ----------
+  function raiseTo(s, p, target) {
+    const inc = target - s.currentBet;
+    commit(p, target - p.round);
+    if (!s.fixedRaise && inc >= s.minRaise) s.minRaise = inc; // full raise; a short all-in leaves minRaise unchanged
+    s.currentBet = target;
+    s.players.forEach(q => { if (q !== p && canAct(q)) q.acted = false; });
+  }
+  function act(s, id, a) {
+    a = a || {};
+    if (s.done) return err('The hand is over');
+    if (a.seq !== undefined && a.seq !== s.seq) return err('Stale or duplicate action');
+    const i = idx(s, id);
+    if (i < 0) return err('Unknown player');
+    if (i !== s.toAct) return err('It is not your turn');
+    const p = s.players[i], toCall = s.currentBet - p.round, maxT = p.round + p.stack;
+    const open = p.last === null || s.currentBet - p.last >= s.minRaise;
+    const amt = a.amount, isInt = Number.isInteger(amt);
+    let type = a.type;
+    if (type === 'allin') type = s.currentBet === 0 ? 'bet' : (maxT <= s.currentBet ? 'call' : 'raise');
+    const useAmt = a.type === 'allin' ? (type === 'bet' ? p.stack : maxT) : amt;
+    switch (type) {
+      case 'fold': p.folded = true; break;
+      case 'check':
+        if (toCall > 0) return err('You cannot check; call, raise or fold'); break;
+      case 'call':
+        if (toCall <= 0) return err('Nothing to call; use check');
+        commit(p, Math.min(toCall, p.stack)); break;
+      case 'bet':
+        if (s.currentBet > 0) return err('A bet was already made; use raise');
+        if (!Number.isInteger(useAmt)) return err('Enter a whole number');
+        if (useAmt < s.unit) return err('Minimum bet is ' + s.unit);
+        if (useAmt > p.stack) return err('Amount exceeds your balance');
+        raiseTo(s, p, useAmt); break;
+      case 'raise':
+        if (s.currentBet === 0) return err('No bet to raise; use bet');
+        if (!Number.isInteger(useAmt)) return err('Enter a whole number');
+        if (useAmt <= s.currentBet) return err('Raise must exceed the current bet of ' + s.currentBet);
+        if (useAmt > maxT) return err('Amount exceeds your balance');
+        if (!open) return err('Betting was not reopened; you may only call or fold');
+        if (useAmt < s.currentBet + s.minRaise && useAmt !== maxT) return err('Minimum raise is to ' + (s.currentBet + s.minRaise));
+        raiseTo(s, p, useAmt); break;
+      default: return err('Unknown action');
+    }
+    p.acted = true; if (!p.folded) p.last = s.currentBet;
+    s.seq++;
+    advance(s);
+    return { ok: true };
+  }
+  // Fallback for a disconnected / timed-out player: check if free, otherwise fold.
+  function timeoutAct(s) {
+    if (s.done) return err('The hand is over');
+    const p = s.players[s.toAct];
+    return act(s, p.id, { type: p.round === s.currentBet ? 'check' : 'fold', seq: s.seq });
+  }
+
+  // ---------- flow ----------
+  function advance(s) {
+    const live = s.players.filter(p => !p.folded);
+    if (live.length === 1) return finish(s);
+    for (;;) {
+      const ca = live.filter(canAct);
+      const done = ca.every(p => p.acted && p.round === s.currentBet) || (ca.length <= 1 && ca.every(p => p.round >= s.currentBet));
+      if (!done) { s.toAct = nextIdx(s, s.toAct, p => canAct(p) && !(p.acted && p.round === s.currentBet)); return; }
+      if (s.street === 3) return finish(s);
+      s.street++; s.deck.shift(); // burn
+      for (let k = s.street === 1 ? 3 : 1; k > 0; k--) s.board.push(s.deck.shift());
+      s.currentBet = 0; s.minRaise = s.rmin || s.unit; s.toAct = s.button;
+      s.players.forEach(p => { p.round = 0; p.acted = false; p.last = null; });
+    }
+  }
+
+  // ---------- pots ----------
+  function potsOf(s) {
+    const ps = s.players, c = ps.map(p => p.total), uncalled = {};
+    const sorted = [...c].sort((a, b) => b - a);
+    if (sorted[0] > sorted[1]) { const i = c.indexOf(sorted[0]); uncalled[ps[i].id] = sorted[0] - sorted[1]; c[i] = sorted[1]; }
+    const live = ps.filter(p => !p.folded), lv = [...new Set(live.map(p => c[ps.indexOf(p)]))].filter(x => x > 0).sort((a, b) => a - b);
+    const pots = []; let prev = 0;
+    lv.forEach((L, k) => {
+      const last = k === lv.length - 1; let amount = 0;
+      ps.forEach((p, j) => { amount += Math.max(0, (last ? c[j] : Math.min(c[j], L)) - prev); });
+      const eligible = live.filter(p => c[ps.indexOf(p)] >= L).map(p => p.id);
+      const q = pots[pots.length - 1];
+      if (q && q.eligible.join() === eligible.join()) q.amount += amount; else pots.push({ amount, eligible });
+      prev = L;
+    });
+    return { uncalled, pots };
+  }
+
+  function finish(s) {
+    const ps = s.players, n = ps.length, { uncalled, pots } = potsOf(s);
+    const live = ps.filter(p => !p.folded), showdown = live.length > 1;
+    const hands = {};
+    if (showdown) live.forEach(p => { const sc = evaluate(p.cards.concat(s.board)); hands[p.id] = { score: sc, name: CATS[sc[0]] }; });
+    const total = pots.reduce((a, p) => a + p.amount, 0), C = Math.floor(total * COMMISSION_PCT / 100);
+    let left = C;
+    pots.forEach(p => { p.commission = total ? Math.floor(p.amount * C / total) : 0; left -= p.commission; });
+    for (let k = 0; left > 0 && pots.length; k = (k + 1) % pots.length) { pots[k].commission++; left--; }
+    const order = id => (idx(s, id) - s.button - 1 + n) % n; // seat distance left of the button
+    const payouts = {};
+    pots.forEach(p => {
+      let w = p.eligible;
+      if (showdown) { const best = w.reduce((m, id) => cmp(hands[id].score, m) > 0 ? hands[id].score : m, [-1]); w = w.filter(id => cmp(hands[id].score, best) === 0); }
+      w = w.slice().sort((a, b) => order(a) - order(b));
+      const net = p.amount - p.commission, share = Math.floor(net / w.length); let rem = net - share * w.length;
+      p.winners = w; p.payouts = {};
+      w.forEach(id => { const x = share + (rem-- > 0 ? 1 : 0); p.payouts[id] = x; payouts[id] = (payouts[id] || 0) + x; });
+    });
+    const deltas = {};
+    ps.forEach(p => { deltas[p.id] = -p.total + (uncalled[p.id] || 0) + (payouts[p.id] || 0); });
+    deltas[s.owner] = (deltas[s.owner] || 0) + C;
+    s.done = true; s.toAct = -1;
+    s.result = { showdown, uncalled, pots, commission: C, owner: s.owner, payouts, deltas, hands };
+  }
+
+  // Returns the balance deltas exactly once (double-payout guard); null otherwise.
+  function takePayout(s) {
+    if (!s.done || s.paid) return null;
+    s.paid = true; return Object.assign({}, s.result.deltas);
+  }
+
+  // ---------- views / helpers for UI & transport ----------
+  function legal(s, id) {
+    const i = idx(s, id);
+    if (s.done || i !== s.toAct) return null;
+    const p = s.players[i], toCall = s.currentBet - p.round, open = p.last === null || s.currentBet - p.last >= s.minRaise;
+    return {
+      check: toCall === 0, call: toCall > 0 ? Math.min(toCall, p.stack) : 0, fold: true,
+      bet: s.currentBet === 0 ? { min: s.unit, max: p.stack } : null,
+      raise: s.currentBet > 0 && open && p.round + p.stack > s.currentBet ? { min: Math.min(s.currentBet + s.minRaise, p.round + p.stack), max: p.round + p.stack } : null,
+      allin: p.round + p.stack
+    };
+  }
+  // Redacted state for one viewer (null = spectator): never contains the deck or other players' cards.
+  function view(s, viewerId) {
+    const reveal = s.done && s.result.showdown;
+    return {
+      street: s.street, board: s.board.slice(), currentBet: s.currentBet, minRaise: s.minRaise, seq: s.seq,
+      button: s.players[s.button].id, toAct: s.toAct >= 0 ? s.players[s.toAct].id : null, done: s.done,
+      players: s.players.map(p => ({
+        id: p.id, stack: p.stack, round: p.round, total: p.total, folded: p.folded, allIn: p.allIn,
+        cards: p.id === viewerId || (reveal && !p.folded) ? p.cards.slice() : null
+      })),
+      pots: potsOf(s), result: s.done ? s.result : null
+    };
+  }
+
+  return { create, act, timeoutAct, legal, view, takePayout, potsOf, evaluate, shuffle, CATS, COMMISSION_PCT };
+});
+
+</script>
+<script>
+const MAXP=6;
+const $=s=>document.querySelector(s),F=n=>(n<0?'-':'')+'$'+Math.abs(n).toLocaleString('en-US');const PIP=[[],[4],[0,8],[0,4,8],[0,2,6,8],[0,2,4,6,8],[0,2,3,5,6,8]];
+let DK=0;const die=n=>{const fc=v=>`<div class=df>${[...Array(9)].map((_,i)=>`<i${PIP[v].includes(i)?' class=on':''}></i>`).join('')}</div>`,r=[1,2,3,4,5,6].filter(x=>x!=n&&x!=7-n),a=r[0],b=r.find(x=>x!=a&&x!=7-a),k=DK^=1,F={T:n,F:a,R:b,D:7-n,B:7-a,L:7-b};return `<div class="die k${k}"><div class=cube>${Object.keys(F).map(c=>`<div class="fc f${c}">${fc(F[c])}</div>`).join('')}</div></div>`};
+const T=1.5,BH=2*T+10,RY=n=>(n==1?T/2:n==12?T+10+T/2:T+(n-2)+.5)/BH*100;
+document.documentElement.style.setProperty('--t',T+'fr');
+const RC=i=>i<=11?[1,1+i]:i<22?[i-10,12]:i<=33?[12,34-i]:[45-i,1];
+const PW=c=>`<div class=hp><svg viewBox="-4.2 -4.2 108.4 108.4"><circle cx="50" cy="50" r="50" fill="${c}"/><path d="M62 1.5C50 25 46 38 50 50C54 62 56 75 62 98.5A50 50 0 1 1 62 1.5Z" fill="#000" opacity=".12"/><circle cx="28.5" cy="31.8" r="14" fill="#fff"/><circle cx="28.5" cy="69" r="14" fill="#fff"/><circle cx="22.9" cy="31.8" r="5" fill="#111"/><circle cx="22.9" cy="68.6" r="5" fill="#111"/></svg></div>`;
+const PAN=i=>i<=11?180:i<=21?270:i<=33?0:90;
+function tks(){const T=$('#tl');G.ps.forEach((q,k)=>{let e=$('#pw'+k);if(q.out){e&&e.remove();return}if(!e){e=document.createElement('div');e.id='pw'+k;e.className='pw';e.innerHTML=PW(q.c);T.appendChild(e)}const[r,c]=RC(q.pos);{const n6=G.ps.length>4,ox=n6?((k%3)-1)*3.0:((k%2)*2-1)*1.6,oy=n6?((k/3|0)?2.9:0.3):(((k>>1)*2-1)*1.3+1.6);e.style.left=(RY(c)+ox*11/BH)+'%';e.style.top=(RY(r)+oy*11/BH)+'%';if(n6)e.style.setProperty('width','3.3%','important');else e.style.removeProperty('width')}e.style.transition='left '+(G.sm||190)+'ms linear,top '+(G.sm||190)+'ms linear';e.querySelector('.hp').style.animationDuration=(G.sm||190)+'ms';{const sv=e.querySelector('svg'),t=PAN(q.pos);if(e._a===undefined){e._a=t;sv.style.transition='none';sv.style.transform='rotate('+t+'deg)'}else{const d=((t-e._a)%360+540)%360-180;if(d){e._a+=d;sv.style.transition='transform '+(G.sm||190)+'ms linear';sv.style.transform='rotate('+e._a+'deg)'}}}e.classList.toggle('cur',k==G.cur);e.classList.toggle('mv',!!G.mvg&&k==G.cur)})}
+const COL=['#f0506e','#4f8df7','#34d17a','#f5b335','#a855f7','#fb923c'];
+const GC={br:'#8b5a3c',lb:'#8fd3f4',pk:'#e0529c',or:'#f59e0b',rd:'#dc2626',yl:'#facc15',gr:'#16a34a',bl:'#1d4ed8'};
+const GF={},GN={br:'Iran',lb:'Egypt',pk:'Turkey',or:'Italy',rd:'France',yl:'Germany',gr:'Japan',bl:'USA'};
+const IC={};
+const BUY=t=>t=='p'||t=='r'||t=='u'||t=='hos'||t=='cas';
+const NM=s=>s.t=='hos'||s.t=='cas',saleV=s=>NM(s)?Math.floor(s.pr*.3):s.pr/2;
+const S=[],X=(n,t,pr)=>S.push({n,t,pr}),P=(n,pr,g,r,h)=>S.push({n,t:'p',pr,g,r,h}),R=n=>S.push({n,t:'r',pr:200,g:'r'}),U=n=>S.push({n,t:'u',pr:150,g:'u'});
+X('Start','go');P('Shiraz',60,'br',2,50);X('Community Chest','cc');P('Isfahan',60,'br',4,50);X('Hospital','hos',500);X('Income Tax','tax',200);R('North Railroad');
+P('Luxor',100,'lb',6,50);X('Chance','ch');P('Alexandria',100,'lb',6,50);P('Cairo',120,'lb',8,50);X('Jail','jail');X('Meth Addiction','meth');
+P('Izmir',140,'pk',10,100);U('Electric Company');P('Antalya',140,'pk',10,100);P('Istanbul',160,'pk',12,100);R('East Railroad');
+P('Venice',180,'or',14,100);X('Community Chest','cc');P('Milan',180,'or',14,100);P('Rome',200,'or',16,100);X('Vacation','park');
+P('Marseille',220,'rd',18,150);X('Chance','ch');P('Nice',220,'rd',18,150);P('Paris',240,'rd',20,150);R('South Railroad');
+P('Frankfurt',260,'yl',22,150);X('Casino','cas',300);P('Munich',260,'yl',22,150);U('Water Works');P('Berlin',280,'yl',24,150);X('Go to Jail','gj');
+P('Osaka',300,'gr',26,200);P('Kyoto',300,'gr',26,200);X('Community Chest','cc');P('Tokyo',320,'gr',28,200);R('West Railroad');X('Cocaine Addiction','coc');
+X('Chance','ch');P('Los Angeles',350,'bl',35,200);X('Luxury Tax','tax',100);P('New York',400,'bl',50,200);
+
+let G,tt;
+function trT(sd,i){const l=G.tr[sd+'p'],k=l.indexOf(i);k<0?l.push(i):l.splice(k,1);trd()}
+function trX(){if(G.tr)G.tr.done=1;G.tr=null;trd()}
+function trNo(){const t=G.tr;t.done=1;L(G.ps[t.b].n+' rejected the offer from '+G.ps[t.a].n);G.tr=null;trd();draw()}
+function tipH(i){const s=S[i],o=G.own[i],f=n=>n.toLocaleString('en-US'),T=(a,v)=>`<div class=tr><span>${a}</span><b>${F(v)}</b></div>`;let h=`<b>${s.n}</b>`,b='';
+if(s.t=='p'){const r=s.r;h=`<div class=tb style="background:${GC[s.g]}"></div><b>${s.n}</b> ${GF[s.g]} ${GN[s.g]}`;b=T('Purchase price',s.pr)+T('Base rent',r)+(G.cf.dr!='Off'?T('Rent with full color set (no houses)',r*2):'')+T('With 1 house',r*5)+T('With 2 houses',r*15)+T('With 3 houses',r*45)+T('With 4 houses',r*80)+T('With hotel',r*125)+T('Build cost per house / hotel',s.h)+T('Mortgage value',s.pr/2)}
+else if(s.t=='r')b=T('Purchase price',200)+`<div class=td>Rent depends on how many railroads the owner has: ${F(25)} → ${F(50)} → ${F(100)} → ${F(200)} (1 to 4 railroads). If you own two or more unmortgaged railroads and land on one of them without rolling doubles, you can pay ${F(50)} per station to travel to another one of yours.</div>`;
+else if(s.t=='hos')b=T('Purchase price',s.pr)+T('Sell to bank',saleV(s))+`<div class=td>Rent is random: ${F(25)}, ${F(50)} or ${F(75)}. Illness cards and addiction treatment are paid to the owner.</div>`;
+else if(s.t=='cas')b=T('Purchase price',s.pr)+T('Sell to bank',saleV(s))+`<div class=td>Rent is random: you pay the owner ${F(100)} or ${F(125)}, or the owner pays you ${F(50)} or ${F(75)}.</div>`;
+else if(s.t=='u')b=T('Purchase price',150)+`<div class=td>Rent = dice roll × 4 (one utility) or × 10 (both utilities)</div>`;
+else b={go:'Collect $200 from the bank each time you pass Start.',jail:'Just visiting. If jailed, get out by rolling doubles, paying $50, or using a Get Out of Jail Free card.',gj:'Go straight to jail without collecting $200.',park:'Rest stop; nothing happens.',tax:s.pct?'Pay '+s.pct+'% of your cash to the bank.':'Pay '+F(s.pr||0)+' to the bank.',meth:'Landing here makes you a meth addict: every dice roll you make costs '+F(10)+', paid to the bank. Landing here again changes nothing.',coc:'Landing here makes you a cocaine addict: every dice roll you make costs '+F(15)+', paid to the bank. Landing here again changes nothing.',cc:'Draw a Community Chest card: money, a fine, or jail.',ch:'Draw a Chance card: move to another square, a reward, or a fine.'}[s.t].replace(/^/,'<div class=td>')+'</div>';
+if(BUY(s.t))b+=`<div class=to>${o>=0?'Owner: '+G.ps[o].n+(G.mg[i]?' (mortgaged)':'')+(G.hs[i]?' · '+(G.hs[i]==5?'hotel':f(G.hs[i])+(G.hs[i]==1?' house':' houses')):''):'Available to buy'}</div>`;
+return h+b}
+function lap(k){const q=G.ps[k];G.im.forEach(x=>{if(x.to==k&&x.from==q.pos&&!x.dead&&--x.left<=0){x.left=0;x.dead=1}})}
+function ious(){const c=G.cur;G.iou=G.iou.filter(x=>{if(x.ref!=c||--x.left>0)return true;const D=G.ps[x.d],H=x.h>=0?G.ps[x.h]:null,a=Math.round(x.amt*(1+x.p/100));if(H)owe(D,a,H);else D.m-=a;G.to=x.h;L('📜 IOU due: '+D.n+' paid '+F(a)+' to '+(H?H.n:'the bank'));return false})}
+function trTab(k){G.tr.tab=k;G.tr.ask=null;trd()}
+function trDelO(sd,j){G.tr[sd+'o'].splice(j,1);trd()}
+function trAsk(sd,i){G.tr.ask={sd,i};trd()}
+function trAddX(){const t=G.tr,a=t.ask,n=Math.max(1,Math.floor(+$('#ir').value||1));t[a.sd+'x']=t[a.sd+'x'].filter(x=>x.i!=a.i);t[a.sd+'x'].push({i:a.i,n});t.ask=null;trd()}
+function trDelX(sd,j){G.tr[sd+'x'].splice(j,1);trd()}
+function iq(id,el){const x=G.iou.find(y=>y.id==id);if(!x)return;let e=$('#ip');if(!e){e=document.createElement('div');e.id='ip';document.body.appendChild(e)}const D=G.ps[x.d],H=x.h>=0?G.ps[x.h]:{n:'Bank'},R=el.getBoundingClientRect(),n=v=>v.toLocaleString('en-US');e.innerHTML=`<b style="color:${D.c}">📜 IOU</b><br>Debtor: ${D.n}<br>Creditor: ${H.n}<br>Amount: ${F(x.amt)} + ${n(x.p)}% interest = ${F(Math.round(x.amt*(1+x.p/100)))}<br>Due in: ${n(x.left)} more rounds (counted at the start of ${G.ps[x.ref].n}'s turn)`;e.hidden=false;e.style.top=Math.min(R.bottom+6,innerHeight-140)+'px';e.style.left=Math.max(8,Math.min(R.left,innerWidth-230))+'px'}
+function iqh(){const e=$('#ip');if(e)e.hidden=true}
+function trOpen(b){if(G.busy||G.win!=null)return;G.tr={a:viewer(),b,ap:[],bp:[],am:0,bm:0,s:0,tab:0,ao:[],bo:[],ax:[],bx:[],ac:[],bc:[],ask:null};trd()}
+function trC(sd,id){const l=G.tr[sd+'c'],k=l.indexOf(id);k<0?l.push(id):l.splice(k,1);trd()}
+function trSend(){const t=G.tr,c=(v,p)=>Math.max(0,Math.min(Math.floor(+v||0),Math.floor(p.m)));if($('#ma')){t.am=+$('#ma').value;t.bm=+$('#mb').value}t.am=c(t.am,G.ps[t.a]);t.bm=c(t.bm,G.ps[t.b]);if(!t.ap.length&&!t.bp.length&&!t.am&&!t.bm&&!t.ao.length&&!t.bo.length&&!t.ax.length&&!t.bx.length&&!t.ac.length&&!t.bc.length)return;t.s=1;t.sn=trSnap(t);t.ask=null;trd()}
+function trOk(){const t=G.tr;t.done=1;const A=G.ps[t.a],B=G.ps[t.b],hv=(l,k)=>l.every(id=>G.iou.some(x=>x.id==id&&x.h==k));if((t.am>0&&A.m<t.am)||(t.bm>0&&B.m<t.bm)||t.ap.some(i=>G.own[i]!=t.a)||t.bp.some(i=>G.own[i]!=t.b)||!hv(t.ac,t.a)||!hv(t.bc,t.b)){L('Trade failed (cash, property, or IOU has changed)');G.tr=null;trd();draw();return}
+t.ap.forEach(i=>G.own[i]=t.b);t.bp.forEach(i=>G.own[i]=t.a);A.m+=t.bm-t.am;B.m+=t.am-t.bm;
+[['a',t.a,t.b],['b',t.b,t.a]].forEach(([sd,d,h])=>{t[sd+'o'].forEach(x=>G.iou.push({id:G.iid=(G.iid||0)+1,d,h,amt:x.amt,p:x.p,left:x.r,ref:t.a}));t[sd+'c'].forEach(id=>{G.iou.find(x=>x.id==id).h=h});t[sd+'x'].forEach(x=>G.im.push({i:x.i,to:h,left:x.n,from:G.ps[h].pos}))});
+G.iou=G.iou.filter(x=>x.d!=x.h);L('🤝 Trade completed between '+A.n+' and '+B.n);payDebts();G.tr=null;trd();draw()}
+function trd(){let m=$('#tm');if(!m){m=document.createElement('div');m.id='tm';document.body.appendChild(m)}const t=G.tr;if(!t){m.hidden=true;return}m.hidden=false;
+if(!t.s&&$('#ma')){t.am=+$('#ma').value||0;t.bm=+$('#mb').value||0}
+const A=G.ps[t.a],B=G.ps[t.b],N=n=>n.toLocaleString('en-US');
+const row=(i,sel,sd,fn)=>{const bl=S[i].g&&grp(S[i].g).some(j=>G.hs[j]);return `<div class="tp${sel?' sel':''}${fn=='trT'&&bl&&!t.s?' dis':''}" ${t.s||!fn?'':`onclick="${fn}('${sd}',${i})"`}><span class=dot style="background:${GC[S[i].g]||'#888'};margin:0"></span>${S[i].t=='p'?GF[S[i].g]:S[i].ic||IC[S[i].t]||''}<span style="flex:1">${S[i].n}${G.mg[i]?' (mortgaged)':''}${bl?' 🏠':''}</span><small>${S[i].pr}</small></div>`};
+const ioc=(x,sel,oc,del)=>`<div class=tp style="background:${G.ps[x.d].c};color:#fff;font-size:10px;${sel?'':'opacity:.5'}" ${oc?`onclick="${oc}"`:''}>📜<span style="flex:1">${F(x.amt)}+${N(x.p)}% · ${N(x.left)} rounds · ${G.ps[x.d].n}</span>${del?`<span onclick="${del}">✕</span>`:''}</div>`;
+const col=(sd,p,k,lb)=>{const l=t[sd+'p'],mo=t[sd+'m'],O=t[sd+'o'],C=t[sd+'c'],X=t[sd+'x'],mx=Math.max(0,Math.floor(p.m));let b='';
+const dr=O.map((x,j)=>ioc({d:k,amt:x.amt,p:x.p,left:x.r},1,'',t.s?'':`trDelO('${sd}',${j})`)).join('');
+const hd=G.iou.filter(x=>x.h==k&&(!t.s||C.includes(x.id))).map(x=>ioc(x,C.includes(x.id),t.s?'':`trC('${sd}',${x.id})`,'')).join('');
+const im=(x,j)=>`<div class=tp>🛡️ <span style="flex:1">${S[x.i].n} · ${N(x.n)} laps</span>${t.s?'':`<span onclick="trDelX('${sd}',${j})">✕</span>`}</div>`;
+if(t.s)b=l.map(i=>row(i,1,sd,'')).join('')+(mo?`<div class=tp>💵 ${F(mo)}</div>`:'')+dr+hd+X.map(im).join('');
+else if(t.tab==0)b=`<div class=tl2>${S.map((s,i)=>G.own[i]==k?row(i,l.includes(i),sd,'trT'):'').join('')}${dr}${hd}</div><div style="margin:6px 0 2px;font-size:12px">💵 Cash (0 to ${F(mx)})</div><input id=s${sd} type=range min=0 max=${mx} value=${Math.min(mo,mx)} oninput="$('#m${sd}').value=this.value"><input id=m${sd} type=number inputmode=numeric min=0 step=10 value=${mo} oninput="$('#s${sd}').value=this.value">`;
+else if(t.tab==1)b=dr+`<div class=log>An IOU from ${p.n} (the debtor) is given to the other side and also shows in the Property and Cash tab</div><div class=f3><label>Amount<input id=oa${sd} type=number min=1 value=100></label><label>Rounds<input id=or${sd} type=number min=1 value=3></label><label>Interest %<input id=op${sd} type=number min=0 value=10></label></div><button class=btn style="margin:0" onclick="trAddO('${sd}')">+ Create IOU</button>`;
+else b=X.map(im).join('')+`<div class=log>Tap a property to exempt the other side from paying rent on it</div><div class=tl2>${S.map((s,i)=>G.own[i]==k?row(i,0,sd,'trAsk'):'').join('')}</div>`+(t.ask&&t.ask.sd==sd?`<div class=ask>Immunity on ${S[t.ask.i].n} for how many laps? <input id=ir type=number min=1 value=1> <button class=btn style="margin:4px 0 0" onclick=trAddX()>Confirm</button></div>`:'');
+return `<div class=tcol style="--c:${p.c}"><div class=th><span class=av style="background:${p.c};width:28px;height:28px">${N(k+1)}</span><span><b>${p.n}</b><br><small>${lb} · ${F(p.m)}</small></span></div>${b}</div>`};
+const T=['Property and Cash','IOUs','Immunity'];
+m.innerHTML=`<div class=tc><h3>🤝 Negotiation</h3>${t.s?'':`<div class=tabs>${T.map((x,k)=>`<button class="${t.tab==k?'on':''}" onclick=trTab(${k})>${x}</button>`).join('')}</div>`}<div class=tcols>${col('a',A,t.a,t.s?'gives':'You give')}<div class=tmid>⇄</div>${col('b',B,t.b,t.s?'gives':'You ask for')}</div><div style="text-align:center;margin-top:8px">${t.s?`<div class=log style="margin-bottom:4px">${B.n}, review the offer from ${A.n}</div><button class=btn onclick=trOk()>Accept</button><button class="btn r" onclick=trNo()>Reject</button><button class="btn g" onclick="G.tr.s=0;trd()">Edit</button>`:`<button class=btn onclick=trSend()>Send offer</button><button class="btn g" onclick=trX()>Cancel</button>`}</div></div>`}
+function toast(s){let e=$('#ts');if(!e){e=document.createElement('div');e.id='ts';document.body.appendChild(e)}e.textContent=s;e.hidden=false;clearTimeout(e.t);e.t=setTimeout(()=>e.hidden=true,2400)}
+function trAddO(sd){const t=G.tr,k=sd=='a'?t.a:t.b,g=id=>+$(id+sd).value||0,amt=Math.floor(g('#oa')),r=Math.max(1,Math.floor(g('#or'))),p=Math.max(0,g('#op'));if(amt<1)return;if(G.iou.filter(x=>x.d==k).length+t[sd+'o'].length>=3){toast('Each player can have at most 3 active IOUs');return}t[sd+'o'].push({amt,r,p});trd()}
+const cf=k=>G.cf[k]=='On';
+const OPT=[['jr','Collect rent while in jail',['On','Off'],'If the owner is in jail: On = collects rent · Off = no rent is collected'],
+['au','Auction',['On','Off','Hidden'],'On = open auction · Hidden = secret 20-second bids · Off = no auction (skip only)'],
+['vc','Vacation cash',['On','Off'],'On = taxes and fines collect on the Vacation square'],
+['eb','Even building',['On','Off'],'On = houses must be built evenly across the provinces of a country'],
+['mg','Mortgage',['On','Off'],'Off = instead of mortgaging, the property is sold to the bank for half price'],
+['sm','Starting cash',['250','500','750','1000','1250','1500','2000','2500','3000'],'The amount of cash every player starts the game with'],
+['ro','Random player order',['On','Off'],'On = turn order is shuffled once at game start, then stays fixed · Off = you choose the turn order'],
+['dr','Double rent on full set',['On','Off'],'On = base rent (no houses) is doubled when one player owns every property of a country · Off = base rent stays the same']];
+let CF={jr:'Off',au:'On',vc:'On',eb:'On',mg:'On',sm:'1000',ro:'On',dr:'On'},OP=null,ORD=[0,1,2,3,4,5];
+const inRoom=()=>{try{return !!ROOM}catch(e){return false}};
+const ordN=()=>{try{return inRoom()?Math.max(2,SEATS.length):MAXP}catch(e){return MAXP}};
+const ordList=n=>{const o=ORD.filter(k=>k<n);for(let k=0;k<n;k++)if(!o.includes(k))o.push(k);return o};
+const ordName=k=>{try{return inRoom()&&SEATS[k]?SEATS[k].name:'Player '+(k+1)}catch(e){return 'Player '+(k+1)}};
+function ordUI(){const n=ordN();return '<div class=sr style="display:block"><div><b>Turn order</b></div><div id=ol>'+ordList(n).map(k=>`<div class=oi data-k=${k}><span class=av style="background:${COL[k]}">${k+1}</span><b>${ordName(k)}</b><span class=oh>☰</span></div>`).join('')+'</div></div>'}
+function ordInit(){const l=$('#ol');if(!l)return;l.querySelectorAll('.oi').forEach(it=>{it.onpointerdown=e=>{e.preventDefault();it.setPointerCapture(e.pointerId);it.classList.add('drag');const mv=ev=>{const y=ev.clientY;for(const o of [...l.children]){if(o===it)continue;const r=o.getBoundingClientRect(),mid=r.top+r.height/2,ch=[...l.children],idx=ch.indexOf(o),me=ch.indexOf(it);if(me<idx&&y>mid)l.insertBefore(it,o.nextSibling);else if(me>idx&&y<mid)l.insertBefore(it,o)}},up=()=>{it.classList.remove('drag');it.removeEventListener('pointermove',mv);it.removeEventListener('pointerup',up);it.removeEventListener('pointercancel',up);ORD=[...l.children].map(x=>+x.dataset.k)};it.addEventListener('pointermove',mv);it.addEventListener('pointerup',up);it.addEventListener('pointercancel',up)}})}
+function ddo(k){OP=OP==k?null:k;draw()}function ddp(k,v){CF[k]=v;OP=null;draw()}
+function lobbyBoard(){const g=G;G={ps:[],own:Array(44).fill(-1),hs:Array(44).fill(0),mg:Array(44).fill(false),cf:{...CF},vac:0};let h='';try{h=S.map((s,i)=>cell(s,i)).join('')}catch(e){console.error(e)}G=g;$('#b').innerHTML=h+'<div id=c></div>'}
+function menu(){lobbyBoard();$('#p').innerHTML='<div class=box><b>⚙️ Game settings</b>'+OPT.map(([k,l,v,d])=>`<div class=sr><div><b>${l}</b></div><div class=dd><button class=ddh onclick="ddo('${k}')">${k=='sm'?'$'+CF[k]:CF[k]} ▾</button>${OP==k?`<div class=ddl>${v.map(x=>`<div class="ddi${x==CF[k]?' on':''}" onclick="ddp('${k}','${x}')">${k=='sm'?'$'+x:x}</div>`).join('')}</div>`:''}</div></div>`).join('')+(CF.ro=='Off'?ordUI():'')+'</div><div class=box></div>';ordInit()}
+function gx(){const n=v=>v.toLocaleString('en-US'),l=G.im.map(x=>`<div class=mr>🛡️ <b>${G.ps[x.to].n} · ${S[x.i].n} (${n(x.left)} laps)</b></div>`);return l.length?'<div class=box>'+l.join('')+'</div>':''}
+function aend(){const a=G.au,b=a.al.map(k=>[k,a.bids[k]||0]).filter(x=>x[1]>0);if(b.length){const mx=Math.max(...b.map(x=>x[1])),w=b.filter(x=>x[1]==mx);a.who=w[Math.random()*w.length|0][0];a.bid=mx}afin()}
+function afin(){const a=G.au;clearInterval(a.iv);if(a.who>=0&&a.sl!=null&&(!G.ps[a.sl]||G.ps[a.sl].out||G.own[a.i]!==a.sl)){a.who=-1;L('Auction for '+S[a.i].n+' was cancelled because the seller no longer owns it')}else if(a.who>=0){G.ps[a.who].m-=a.bid;if(a.sl!=null)G.ps[a.sl].m+=a.bid;G.own[a.i]=a.who;L('🔨 '+S[a.i].n+' sold for '+F(a.bid)+' to '+G.ps[a.who].n+(a.sl!=null?' (paid to '+G.ps[a.sl].n+')':''))}else L('Auction for '+S[a.i].n+' ended with no bids');G.au=null;aud();if(a.sl!=null)payDebts();else settle();draw()}
+function aud(){let m=$('#am');if(!m){m=document.createElement('div');m.id='am';document.body.appendChild(m)}m.hidden=true}
+const bw=$('#bw');
+bw.addEventListener('contextmenu',e=>e.preventDefault());
+const cp=()=>G.ps[G.cur],L=t=>{G.log.unshift(t);G.log.length=Math.min(G.log.length,10)};
+const grp=g=>S.map((s,i)=>s.g==g?i:-1).filter(i=>i>=0),mono=(i,p)=>grp(S[i].g).every(j=>G.own[j]==p);
+const cnt=(t,o)=>S.filter((s,j)=>s.t==t&&G.own[j]==o).length;
+function start(n){$('#tl').innerHTML='';G={ps:Array.from({length:n},(_,i)=>({n:'Player '+(i+1),c:COL[i],m:+CF.sm||1500,pos:0,j:0,f:0,out:false})),cur:0,own:Array(44).fill(-1),hs:Array(44).fill(0),mg:Array(44).fill(false),ph:'roll',dbl:0,d:[1,1],log:['Game started!'],to:-1,win:null,iou:[],im:[],cf:{...CF},vac:0};{const r=[...Array(n).keys()];if(CF.ro=='On'){for(let k=r.length-1;k>0;k--){const j=Math.random()*(k+1)|0;[r[k],r[j]]=[r[j],r[k]]}G.ord=r}else G.ord=ordList(n).filter(k=>k<n);G.cur=G.ord[0]}draw()}
+function rent(i){const s=S[i],o=G.own[i];if(s.t=='hos'){const a=[25,25,25,50,75];return a[Math.random()*a.length|0]}if(s.t=='cas'){const a=[-50,-75,100,125];return a[Math.random()*a.length|0]}if(s.t=='r')return 25*2**(cnt('r',o)-1);if(s.t=='u')return(G.d[0]+G.d[1])*(cnt('u',o)==2?10:4);const h=G.hs[i];return s.r*(h?[1,5,15,45,80,125][h]:mono(i,o)&&G.cf.dr!='Off'?2:1)}
+function pay(p,a,to){if(to&&a>0)owe(p,a,to);else{p.m-=a;if(!to&&G.vf&&G.cf.vc=='On')G.vac+=a;if(to)to.m+=a}G.to=to?G.ps.indexOf(to):-1;payDebts()}
+/* a payer who cannot afford a payment to a player: only the cash they have is paid now, the rest becomes a debt claim paid later from asset sales */
+function owe(p,a,h){const c=Math.max(0,Math.min(a,p.m));p.m-=a;h.m+=c;if(a>c){(G.dc=G.dc||[]).push({d:G.ps.indexOf(p),h:G.ps.indexOf(h),amt:a-c});L('⚠️ '+p.n+' could not pay '+F(a)+' to '+h.n+': '+F(c)+' paid now, '+F(a-c)+' is owed and will be paid only from later cash or asset sales')}}
+/* equal-priority split: the smallest claims are paid in full first, the largest claims absorb the shortfall */
+function wf(cs,A){cs.sort((x,y)=>x.a-y.a);let n=cs.length;cs.forEach(c=>{const p=n==1?Math.min(c.a,A):Math.min(c.a,Math.floor(A/n));A-=p;n--;c.p=p});return cs}
+function dcTake(k,h,amt){let r=amt;G.dc.forEach(x=>{if(x.d==k&&x.h==h&&r>0){const t=Math.min(x.amt,r);x.amt-=t;r-=t}});G.dc=G.dc.filter(x=>x.amt>0)}
+/* when a debtor's balance rises, the covered part of the debt claims goes to the creditors */
+function payDebts(){if(!G||!G.ps||!G.dc||!G.dc.length)return;G.ps.forEach((q,k)=>{if(q.out)return;const m={};G.dc.forEach(x=>{if(x.d==k)m[x.h]=(m[x.h]||0)+x.amt});const T=Object.values(m).reduce((a,v)=>a+v,0);if(!T)return;const cov=T-Math.max(0,-q.m);if(cov<=0)return;
+wf(Object.keys(m).map(h=>({h:+h,a:m[h]})),cov).forEach(c=>{if(c.p>0){dcTake(k,c.h,c.p);if(c.h>=0){G.ps[c.h].m+=c.p;L('💸 '+G.ps[c.h].n+' received '+F(c.p)+' of the debt owed by '+q.n)}}})})}
+const IX=n=>S.findIndex(q=>q.n==n);const jail=p=>{p.pos=11;p.j=1;G.dbl=0},ps=()=>G.ps.filter(q=>!q.out&&q!=cp());
+const go=i=>{const p=cp();G.mq=((i-p.pos)%44+44)%44};
+const CH=[['Advance to Start',()=>go(0)],['Advance to Paris',()=>go(IX('Paris'))],['Advance to Izmir',()=>go(IX('Izmir'))],['Advance to New York',()=>go(IX('New York'))],['Bank dividend: collect $50',p=>p.m+=50],['Go back 3 spaces',p=>{G.mq=-3}],['Go to Jail',jail],['Speeding fine: pay $15',p=>pay(p,15)],['Get Out of Jail Free card',p=>p.f++],['Pay each player $50',p=>ps().forEach(q=>pay(p,50,q))],['You caught gonorrhea! Pay $100 to the hospital for treatment',p=>hosPay(p,100)],['You caught hepatitis C! Pay $150 to the hospital for treatment',p=>hosPay(p,150)]];
+const CC=[['Bank error in your favor: collect $200',p=>p.m+=200],['Doctor fees: pay $50',p=>pay(p,50)],['Stock sale: collect $45',p=>p.m+=45],['Inheritance: collect $100',p=>p.m+=100],['Go to Jail',jail],['Get Out of Jail Free card',p=>p.f++],['Collect $10 from each player',p=>ps().forEach(q=>pay(q,10,p))],['Advance to Start',()=>go(0)],['Repairs: $25 per house, $100 per hotel',p=>{let t=0;G.hs.forEach((h,i)=>{if(G.own[i]==G.cur)t+=h==5?100:h*25});pay(p,t)}],[()=>casWT(),p=>casWin(p)],[()=>casLT(),p=>casLose(p)]];
+function card(t){const c=t=='ch'?CH:CC,[x,f]=c[Math.random()*c.length|0];L((t=='ch'?'Chance: ':'Community Chest: ')+(typeof x=='function'?x():x));f(cp())}
+function land(){G.rt=-1;G.vf=1;landX();G.vf=0;G.im=G.im.filter(x=>{if(x.dead){L('🛡️ '+G.ps[x.to].n+' rent immunity on '+S[x.i].n+' has ended');return false}return true});{const p=cp(),s=S[p.pos];if(s.t=='r'&&G.own[p.pos]===G.cur&&!G.mg[p.pos]&&!G.tv)G.rt=p.pos}}function landX(){const p=cp(),i=p.pos,s=S[i];
+if(BUY(s.t)){const o=G.own[i];if(o<0){if(p.m>=s.pr||G.cf.au!='Off')G.ph='buy';else L('You cannot afford '+s.n)}else if(o!=G.cur&&!G.mg[i]&&!G.im.some(x=>x.i==i&&x.to==G.cur)&&(cf('jr')||!G.ps[o].j)){const r=rent(i);if(r<0){L(p.n+' received '+F(-r)+' from '+G.ps[o].n+' ('+s.n+')');pay(G.ps[o],-r,p)}else{L(p.n+' paid '+F(r)+' rent to '+G.ps[o].n+' ('+s.n+')');pay(p,r,G.ps[o])}}}
+else if(s.t=='tax'){const a=s.pct?Math.floor(Math.max(0,p.m)*s.pct/100):s.pr;L(p.n+' paid '+F(a)+' in tax');pay(p,a)}
+else if(s.t=='park'&&G.cf.vc=='On'&&G.vac){L(p.n+' won '+F(G.vac)+' in vacation cash! 🏖️');p.m+=G.vac;G.vac=0}else if(s.t=='gj'){L(p.n+' went to jail');jail(p)}
+else if(s.t=='meth'){if(!p.me){p.me=1;L('💊 '+p.n+' is now a meth addict: every dice roll costs $10')}}
+else if(s.t=='coc'){if(!p.co){p.co=1;L('💊 '+p.n+' is now a cocaine addict: every dice roll costs $15')}}
+else if(s.t=='cc'||s.t=='ch')card(s.t)}
+function settle(){payDebts();const p=cp();G.ph=p.m<0?'debt':G.dbl>0&&!p.j?'roll':'end'}
+function after(){if(G.ph!='buy')settle();draw()}
+function mv(n){const p=cp();G.busy=G.mvg=true;G.sm=1000/Math.max(1,Math.abs(n));const st=()=>{if(n!=0){const d=n>0?1:-1;n-=d;p.pos=(p.pos+d+44)%44;if(d>0&&p.pos==IX('Hospital')&&G.own[p.pos]===G.cur){pay(p,25);L('🏥 '+p.n+' paid '+F(25)+' to the bank for hospital upkeep')}if(d>0)lap(G.cur);if(d>0&&p.pos==0){if(n==0){p.m+=100;L(p.n+' landed on Start: extra $100 bonus')}p.m+=200;L(p.n+' passed Start: +$200')}window.evBc&&evBc({t:'m',k:G.cur,p:p.pos,sm:G.sm});draw();setTimeout(st,G.sm)}else{G.busy=G.mvg=false;land();if(G.mq){const q=G.mq;G.mq=0;mv(q)}else after()}};st()}
+function roll(){if(G.ph!='roll'||G.busy)return;if(G.dm&&G.dm.p.includes(G.cur)){toast('Choose whether to pay the cost of living first');return}G.busy=true;window.evBc&&evBc({t:'rs'});const one=cp().sd>0,a=1+Math.random()*6|0,b=one?0:1+Math.random()*6|0,e=$('#dc');e.classList.add('rl');let k=0;const t=setInterval(()=>{e.innerHTML=die(1+Math.random()*6|0)+(one?'':die(1+Math.random()*6|0));if(++k>9){clearInterval(t);G.busy=false;rollDone(a,b)}},90)}
+function hl(k){if(G.busy)return;G.hlk=1;document.querySelectorAll('.sq').forEach(e=>{const m=e.dataset.o==k;e.style.opacity=m?'':'.18';e.style.outline=m?'3px solid '+COL[k]:'';e.style.position='relative';e.style.zIndex=m?2:''})}
+function hr(){if(G.hlk){G.hlk=0;draw()}}
+function rollDone(a,b){const p=cp(),dbl=a==b;G.d=[a,b];if(p.sd>0){p.sd--;L('🎲 '+p.n+' rolled one dice'+(p.sd?' ('+p.sd+' more turn'+(p.sd>1?'s':'')+' after this)':' (last time)'))}window.evBc&&evBc({t:'dc',a,b});{const c=(p.me?10:0)+(p.co?15:0);if(c){L('💊 '+p.n+' paid '+F(c)+' for '+(p.me&&p.co?'meth and cocaine addiction':p.me?'meth addiction':'cocaine addiction'));pay(p,c)}}
+if(p.j){if(dbl){p.j=0;L(p.n+' rolled doubles and got out of jail');mv(a+b)}else if(++p.j>3){p.j=0;pay(p,50);L(p.n+' paid $50 and got out of jail');mv(a+b)}else{L(p.n+' stayed in jail');G.ph='end';draw()}return}
+if(dbl&&++G.dbl==3){L('Three doubles in a row! '+p.n+' went to jail');jail(p);G.ph='end';draw();return}
+if(!dbl)G.dbl=0;mv(a+b)}
+function buy(){const p=cp(),i=p.pos;p.m-=S[i].pr;G.own[i]=G.cur;L(p.n+' bought '+S[i].n);settle();draw()}
+function skip(){settle();draw()}
+function next(){{const c0=G.ps[G.cur];if(c0&&!c0.out&&c0.m<0){G.ph='debt';draw();return}}G.dbl=0;G.rt=-1;G.tv=0;const al=G.ps.filter(q=>!q.out);if(al.length==1){G.win=G.ps.indexOf(al[0]);draw();return}
+do{const o=G.ord||G.ps.map((q,k)=>k);G.cur=o[(o.indexOf(G.cur)+1)%o.length]}while(cp().out);G.ph='roll';{const c1=cp();if(c1.dcd>0)c1.dcd--}ious();payDebts();if(cp().m<0)G.ph='debt';draw()}
+function bank(){bankrupt(G.cur)}
+function jp(){const p=cp();if(p.m<50)return;p.m-=50;p.j=0;L(p.n+' paid $50 and got out of jail');draw()}
+function jc(){const p=cp();p.f--;p.j=0;L(p.n+' used a Get Out of Jail Free card');draw()}
+function hb(i,d){const s=S[i],p=cp(),hs=grp(s.g).map(j=>G.hs[j]);if(G.win!=null||s.t!='p'||G.own[i]!=G.cur)return;
+if(d>0){if(!mono(i,G.cur)||grp(s.g).some(j=>G.mg[j])||G.hs[i]>=5||(cf('eb')&&G.hs[i]>Math.min(...hs))||p.m<s.h)return;G.hs[i]++;p.m-=s.h}
+else{if(!G.hs[i]||(cf('eb')&&G.hs[i]<Math.max(...hs)))return;G.hs[i]--;p.m+=s.h/2}payDebts();draw()}
+function mort(i){const s=S[i],p=cp();if(G.win!=null||G.own[i]!=G.cur)return;if(G.mg[i]){const c=Math.ceil(s.pr*.55);if(p.m<c)return;p.m-=c;G.mg[i]=false}else{if(grp(s.g).some(j=>G.hs[j]))return;if(cf('mg')&&!NM(s)){G.mg[i]=true;p.m+=s.pr/2}else{G.own[i]=-1;p.m+=saleV(s);L(p.n+' sold '+s.n+' to the bank')}}payDebts();draw()}
+
+const SIDE=i=>i>0&&i<11?'sdt':i>11&&i<22?'sdr':i>22&&i<33?'sdb':i>33?'sdl':'';
+const FB=g=>GF[g].replace(/<clipPath[\s\S]*?<\/clipPath>/,'').replace(/ clip-path="url\(#fcp\)"/,'').replace(/<circle cx=12 cy=12 r=11\.5 fill=none stroke="#fff6" ?\/>/,'').replace('width="1em" height="1em"','width="100%" height="100%" preserveAspectRatio="none"');
+const STX='<svg viewBox="0 0 120 80"><defs><linearGradient id=sg x1=0 y1=0 x2=0 y2=1><stop offset=0 stop-color="#d9f545"/><stop offset=1 stop-color="#68a516"/></linearGradient></defs><text x=60 y=34 text-anchor=middle font-family="Nunito,Arial,sans-serif" font-weight=900 font-size=29 fill="url(#sg)" stroke="#3f6b0c" stroke-width=.6>START</text><path d="M38 42l22 14-22 14z" fill="url(#sg)"/><path d="M62 42l22 14-22 14z" fill="url(#sg)"/></svg>';
+const SKL='<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c-3.2 0-5.4 2-5.4 4.8 0 1.7.8 2.9 2 3.6V13h6.8v-1.8c1.2-.7 2-1.9 2-3.6 0-2.8-2.2-4.8-5.4-4.8z" fill="#fff" stroke="none"/><circle cx="9.7" cy="8" r="1.3" fill="#1b2a4d" stroke="none"/><circle cx="14.3" cy="8" r="1.3" fill="#1b2a4d" stroke="none"/><path d="M4.5 21l15-6M19.5 21l-15-6"/></svg>';
+const DOC='<svg viewBox="0 0 24 24"><rect x="3.5" y="3" width="13" height="18" rx="2.5" fill="#8f94ad"/><path d="M6.5 8h7M6.5 11.5h4" stroke="#1b2a4d" stroke-width="1.6" stroke-linecap="round"/><path d="M20.5 8.2l-1.3-1.3a1.2 1.2 0 00-1.7 0L11.5 13l-.8 3.2 3.2-.8 6.1-6a1.2 1.2 0 000-1.7z" fill="#fff"/></svg>';
+function cell(s,i){const o=G.own[i],h=G.hs[i],q=RC(i),sd=SIDE(i),p=s.t=='p',st=`grid-area:${q[0]}/${q[1]};${G.mg[i]?'opacity:.45':''}`;
+if(!sd){let c='';
+if(i==0)c=`<div class=stx>${STX}</div>`;
+else if(i==11)c='<div class=jt>Passing by</div><div class=jb><span>In Prison</span></div>';
+else if(i==22)c=`<div class=cn>${IC.park}<b>Vacation</b>${cf('vc')?`<span class=vcm>${F(G.vac||0)}</span>`:''}</div>`;
+else c=`<div class=cn>${SKL}<b>Go to prison</b></div>`;
+return `<div class="sq cor" data-i=${i} data-o=-1 style="${st}"><div class=in>${c}</div></div>`}
+const pr=s.pr&&s.t!='tax',lab=s.t=='cc'?'Treasure':s.t=='ch'?'Surprise':s.n,col=s.t=='cc'?'#f6a640':s.t=='ch'?'#ff7fb4':'',
+nm=`<div class="t2${lab.length>10?' lg2':lab.length>7?' lg':''}"${col?` style="color:${col}"`:''}>${lab}</div>`,
+ic=`<div class="t1${['hos','cas','meth','coc'].includes(s.t)?' big':''}">${s.t=='tax'?DOC:s.ic||IC[s.t]||''}</div>`,
+bar=!pr?'':o>=0?`<div class="t3 own" style="--oc:${COL[o]}">${h==5?'🏨':'🏠'.repeat(h)}</div>`:`<div class=t3><span class=pill>${s.pr}<i>$</i></span></div>`;
+let cls,body;
+if(p){cls='pp';body=`<div class=bgl>${FB(s.g)}</div><div class=fgb>${GF[s.g]}</div><div class=pad></div>${nm}<div class=fl1></div>${bar}`}
+else if(s.t=='r'||s.t=='u'){cls=s.t=='r'?'rr':'ut';body=`${ic}${nm}<div class=fl1></div>${bar}`}
+else if(s.t=='hos'||s.t=='cas'){cls=s.t=='hos'?'rr hos0':'ut cas0';body=`${ic}${nm}<div class=fl1></div>${bar}`}
+else if(s.t=='tax'){cls='sp tx0';body=`${ic}<div class=tx>${s.pct?s.pct+'%':F(s.pr)}</div>${nm}`}
+else{cls='sp';body=`${ic}${nm}`}
+return `<div class="sq ${sd} ${cls}" data-i=${i} data-o=${o} style="${st}"><div class=in>${body}</div></div>`}
+function draw(){if(!G){menu();return}
+if(G.ph=='debt'&&cp().m>=0)settle();
+const p=cp();
+$('#b').innerHTML=S.map((s,i)=>cell(s,i)).join('')+`<div id=c><div class=dice id=dc>${die(G.d[0])}${G.d[1]?die(G.d[1]):''}</div><div class=cs><span class=dot style="background:${p.c}"></span>${p.n}</div><div class=cl>${G.log[0]||''}</div></div>`;
+let a='';
+if(G.win!=null)a=`<h2>🏆 ${G.ps[G.win].n} wins!</h2><button class=btn onclick="start(G.ps.length)">New game</button>`;
+else{a=`<div><span class=dot style="background:${p.c}"></span><b>${p.n}</b> — ${F(p.m)}${p.j?' 🔒 In jail':''}</div>`;
+if(G.ph=='roll'){if(p.j){a+=`<button class=btn onclick=jp() ${p.m<50?'disabled':''}>Pay $50 to get out</button>`;if(p.f)a+=`<button class=btn onclick=jc()>Get Out of Jail Free card</button>`}a+=`<button class=btn onclick=roll()>🎲 Roll dice</button>`}
+if(G.ph=='buy')a+=`<button class=btn onclick=buy() ${p.m<S[p.pos].pr?'disabled':''}>Buy ${S[p.pos].n}</button><button class="btn g" onclick=${G.cf.au=='Off'?'skip()':'auc()'}>${G.cf.au=='Off'?'Skip':G.cf.au=='On'?'Auction':'Hidden auction'}</button>`;
+if(G.ph=='end')a+=`<button class=btn onclick=next()>End turn</button>`;
+if(G.ph=='debt')a+=`<div><b>You are in debt!</b> You cannot end your turn until your balance is $0 or more. Click one of your properties to sell or mortgage it, or declare bankruptcy.</div><button class="btn r" onclick=bank()>Declare bankruptcy</button>`;
+}
+tks();$('#p').className=G.busy?'busy':'';$('#p').innerHTML=`<div class=box>${G.ps.map((q,k)=>`<div class="pl${k==G.cur?' on':''}" style="--c:${q.c};${q.out?'opacity:.4;text-decoration:line-through':''}" onpointerdown=hl(${k}) onpointerup=hr() onpointerleave=hr() onpointercancel=hr() oncontextmenu="return false"><span class=av style="background:${q.c}">${(k+1).toLocaleString('en-US')}</span><span class=pi><b>${q.n}</b><small>${G.own.filter(o=>o==k).length} propert${G.own.filter(o=>o==k).length==1?'y':'ies'}${k==G.cur?' · their turn':''}${q.me?' · 💊 meth':''}${q.co?' · 💊 cocaine':''}${q.sd>0?' · 🎲 one dice ('+q.sd+')':''}</small><span>${G.iou.filter(x=>x.h==k).map(x=>`<i class=chip style="background:${G.ps[x.d].c}" onpointerdown="event.stopPropagation();iq(${x.id},this)" onpointerup=iqh() onpointerleave=iqh() onpointercancel=iqh()>📜${x.amt}</i>`).join('')}</span></span><b>${F(q.m)}</b>${k!=viewer()&&viewer()>=0&&!G.ps[viewer()].out&&!q.out&&G.win==null?`<button class=hs onpointerdown="event.stopPropagation()" onclick=trOpen(${k})>🤝</button>`:''}</div>`).join('')}<div class=log>Press and hold a player to see their properties · Tap or hold any property to see its info; if it is yours, manage it right there</div></div>${gx()}<div class=box id=ab2>${a}</div><div class="box log" id=lg>${G.log.map(t=>`<div>${t}</div>`).join('')}</div>`}
+let NP=0,DB=null,UID=null,ROOM=null,REF=null,ME=-1,SEATS=[],HOST=null,REMOTE=0,PT=0,UNS=null,NAME='';
+function push(){if(!ROOM||REMOTE||NP||!window.N_||!N_.host)return;clearTimeout(PT);PT=setTimeout(function f(){if(!G)return;if(G.busy){PT=setTimeout(f,200);return}REF.update({st:JSON.stringify(G,(k,v)=>k==='tr'?null:v),v:Date.now(),by:UID}).catch(()=>toast('Sync error'))},150)}
+['draw','trd','aud'].forEach(n=>{const f=window[n];window[n]=function(){const r=f.apply(this,arguments);if(G)push();return r}});
+const gate=(k,names)=>names.forEach(n=>{const f=window[n];window[n]=function(){if(ROOM&&ME!==k()){toast('You cannot do this right now');return}return f.apply(this,arguments)}});
+gate(()=>G.cur,['roll','buy','skip','next','bank','jp','jc','hb','mort']);
+gate(()=>G.tr&&G.tr.a,['trT','trTab','trAddO','trDelO','trAsk','trAddX','trDelX','trSend','trX','trC']);
+gate(()=>G.tr&&G.tr.b,['trOk','trNo']);
+const t1=window.trd;window.trd=function(){t1.apply(this,arguments);const m=$('#tm');if(m)[...m.querySelectorAll('button')].forEach(b=>{const x=b.textContent;if(x=='Edit')b.onclick=trEd;if(ROOM&&G.tr&&G.tr.s&&ME!==G.tr.b&&['Accept','Reject','Edit'].includes(x))b.remove()});if(G&&G.tr){if(!trVis())m.hidden=true;else if(G.tr.s){const c=m.querySelector('.tc');if(c)c.insertAdjacentHTML('beforeend','<div style="text-align:center"><button class="btn g" onclick="trHide()">Close</button>'+(ROOM&&ME===G.tr.a?'<button class="btn r" onclick="trX()">Withdraw offer</button>':'')+'</div>')}}};
+const d1=window.draw;window.draw=function(){d1.apply(this,arguments);if(ROOM&&G&&G.ps){const me=ME>=0?G.ps[ME]:null;$('#p').insertAdjacentHTML('afterbegin',`<div class=box style="border-top:4px solid ${me?me.c:'#888'}">${me?'You: <b>'+me.n+'</b>'+(G.cur===ME&&G.win==null?' — your turn!':''):'Spectator'}</div>`)}};
+const s1=window.start;window.start=function(n){s1(n);G.trl=[];TSEL=null;if(ROOM){G.ps.forEach((q,k)=>{if(SEATS[k])q.n=String(SEATS[k].name).replace(/[<>&"'`\\]/g,'')})}L('Turn order: '+G.ord.map(k=>G.ps[k].n).join(' → '));draw()};
+function onSnap(s){const d=s.data();if(!d)return;SEATS=Object.values(d.seats||{}).sort((a,b)=>a.t-b.t);HOST=d.host;ME=SEATS.findIndex(x=>x.id===UID);SEATS.forEach((x,k)=>{if(x.c)COL[k]=x.c});setTimeout(()=>{if($('#pk'))pkRender()},0);
+BIDS=d.bids||{};if(d.st){if(d.v===LV)return;LV=d.v;if(d.by===UID&&G)return;const had=G&&G.au,n=JSON.parse(d.st),keep=G&&G.trl&&ME>=0?G.trl.filter(t=>!t.s&&t.a===ME):[];if(!G||G.ps.length!=n.ps.length)$('#tl').innerHTML='';G=n;G.busy=G.mvg=false;G.trl=G.trl||[];keep.forEach(k=>{if(!G.trl.some(x=>x.id===k.id))G.trl.push(k)});REMOTE=1;try{tauto();draw();const ae=document.activeElement;if(!(ae&&ae.closest&&ae.closest('#tm')))trd();aud()}finally{REMOTE=0}if(had&&!G.au)toast(G.log[0])}else if(!G)draw()}
+const PCOL=['#c5e04d','#fdc335','#fd8a35','#c04a47','#5b95dc','#7fe4f4','#0e9a85','#7be34d','#946b57','#c63d9e','#ff75a1','#8461d8'];
+let PKSEL=null;
+const pkTaken=()=>SEATS.filter(s=>s.c&&s.id!==UID).map(s=>s.c);
+function pick(){if(!NAME.trim()){toast('Enter your name');return}if(!$('#pk')){const o=document.createElement('div');o.id='pk';document.body.appendChild(o)}pkRender()}
+function pkRender(){const o=$('#pk');if(!o)return;const t=pkTaken();if(!PCOL.includes(PKSEL)||t.includes(PKSEL))PKSEL=PCOL.find(c=>!t.includes(c));o.innerHTML='<div class=pkb><div class=pkt>Select your player appearance:</div><div class=pkg>'+PCOL.map(c=>`<button class="pkc${c==PKSEL?' on':''}${t.includes(c)?' tk':''}" style="background:${c};--g:${c}" ${t.includes(c)?'disabled':''} onclick="PKSEL='${c}';pkRender()">${c==PKSEL?'<i></i><i></i>':''}</button>`).join('')+'</div><button class=pkj onclick="pkGo()">Join game →</button><button class=pkx onclick="pkClose()">Cancel</button></div>'}
+function pkClose(){const o=$('#pk');if(o)o.remove()}
+async function pkGo(){const c=PKSEL;pkClose();await sit(c)}
+async function sit(c){if(!NAME.trim()){toast('Enter your name');return}try{const d=(await REF.get()).data(),sk='s'+UID.replace(/[^\w]/g,'_'),cur=d.seats||{};if(cur[sk]||Object.keys(cur).length>=MAXP||d.st)return;if(!c||Object.values(cur).some(x=>x.c===c)){toast('That color was just taken');pick();return}await REF.update({seats:{[sk]:{id:UID,name:NAME.replace(/[<>&"'`\\]/g,'').trim().slice(0,14),t:Date.now(),c}}})}catch(e){toast('Error taking a seat: '+(e.message||e))}}
+const m1=window.menu;window.menu=function(){$('#tl').innerHTML='';
+m1();const b=$('#p').children,l=SEATS.map((s,k)=>`<div class=pl><span class=av style="background:${COL[k]}">${k+1}</span><b>${s.name}${s.id===UID?' (you)':''}</b></div>`).join('');
+b[1].innerHTML=`<button class="btn g" onclick="REF.get().then(onSnap)">Refresh list</button>${l}`+(ME>=0||SEATS.length>=MAXP?'':`<input id=nm value="${NAME}" placeholder="Your name" oninput="NAME=this.value" style="padding:8px"> <button class=btn onclick=pick()>Take a seat</button>`)+(UID===HOST&&SEATS.length>=2?`<button class=btn onclick=start(${SEATS.length})>Start game</button>`:UID===HOST?'<div class=log>At least 2 players are required</div>':'<div class=log>Waiting for the room creator to start the game...</div>');
+if(UID!==HOST)b[0].style.display='none'};
+let TSEL=null,TD=0;const SEEN={};
+const tsel=()=>(G.trl||[]).find(x=>x.id===TSEL)||null;
+const trVis=()=>{const t=G.tr;if(!t||G.au)return false;if(!t.s)return !ROOM||ME===t.a;return true};
+function trRef(){REMOTE=1;try{trd();draw()}finally{REMOTE=0}}
+function trHide(){TSEL=null;trRef()}
+function trShow(id){if(G.au){toast('Trades are closed until the auction ends');return}TSEL=id;trRef()}
+function tauto(){if(!ROOM||ME<0||G.au)return;const c=tsel();(G.trl||[]).forEach(t=>{const k=t.id+':'+(t.rv||0);if(t.s&&t.b===ME&&!SEEN[k]&&!(c&&!c.s&&c.a===ME)){SEEN[k]=1;TSEL=t.id}})}
+window.trEd=function(){const t=G.tr,sw=(x,y)=>{const v=t[x];t[x]=t[y];t[y]=v};sw('a','b');['p','m','o','x','c'].forEach(k=>sw('a'+k,'b'+k));t.s=0;t.rv=(t.rv||0)+1;t.ask=null;t.tab=0;trd()};
+gate(()=>G.tr&&G.tr.b,['trEd']);
+const to0=window.trOpen;window.trOpen=function(b){if(G.busy||G.win!=null)return;if(ROOM&&(ME<0||G.ps[ME].out)){toast('Only players in the game can trade');return}if(b===viewer()||G.ps[b].out)return;if(G.au){toast('Trading is not possible until the auction ends');return}if((G.trl||[]).length>=10){toast('At most 10 active trades are allowed at once');return}to0(b)};
+['trOpen','trT','trTab','trAddO','trDelO','trAsk','trAddX','trDelX','trSend','trX','trC','trOk','trNo','trEd','trd'].forEach(n=>{const f=window[n];window[n]=function(){if(!TD){G.trl=G.trl||[];G.tr=tsel();if(n=='trd'&&G.au&&G.tr&&G.tr.s){TSEL=null;G.tr=null}}TD++;try{return f.apply(this,arguments)}finally{TD--;if(!TD){const t=G.tr;if(t){if(!G.trl.includes(t)){t.id=t.id||(Date.now()+'-'+Math.random().toString(36).slice(2,5));G.trl.push(t)}TSEL=t.id}else if(TSEL!=null){G.trl=G.trl.filter(x=>x.id!==TSEL);TSEL=null}G.tr=null}}}});
+['trOpen','trT','trTab','trAddO','trDelO','trAsk','trAddX','trDelX','trC'].forEach(n=>{const f=window[n];window[n]=function(){NP++;try{return f.apply(this,arguments)}finally{NP--}}});
+const ts0=window.trSend;window.trSend=function(){ts0.apply(this,arguments);if(!ROOM)return;const t=tsel();if(t&&t.s){TSEL=null;trRef()}};
+const d2=window.draw;window.draw=function(){d2.apply(this,arguments);if(!G||!G.ps)return;const lg=[...document.querySelectorAll('.log')].find(x=>x.textContent.includes('Press and hold'));if(!lg||!lg.parentElement)return;const L2=(G.trl||[]).filter(t=>t.s);lg.parentElement.insertAdjacentHTML('beforeend',`<div class=log style="margin-top:8px"><b>Active trades (${(G.trl||[]).length}/10)</b> ${L2.length?L2.map(t=>`<span class=chip style="background:${G.ps[t.a].c};cursor:pointer;margin:2px" onclick="trShow('${t.id}')">${G.ps[t.a].n} → ${G.ps[t.b].n}</span>`).join(''):'— none'}</div>`)};
+
+/* ---- trade validity (auto-cancel) and live trade window ---- */
+const trBl=i=>!!(S[i].g&&grp(S[i].g).some(j=>G.hs[j]));
+function trSnap(t){const mg={},hb={};t.ap.concat(t.bp).forEach(i=>{mg[i]=G.mg[i]?1:0;hb[i]=trBl(i)?1:0});return{mg,hb}}
+function trWhy(t){const A=G.ps[t.a],B=G.ps[t.b];if(!A||!B||A.out||B.out)return 'a player left the game';
+for(const i of t.ap)if(G.own[i]!==t.a)return A.n+' no longer owns '+S[i].n;
+for(const i of t.bp)if(G.own[i]!==t.b)return B.n+' no longer owns '+S[i].n;
+for(const x of t.ax)if(G.own[x.i]!==t.a)return A.n+' no longer owns '+S[x.i].n;
+for(const x of t.bx)if(G.own[x.i]!==t.b)return B.n+' no longer owns '+S[x.i].n;
+const hv=(l,k)=>l.every(id=>G.iou.some(x=>x.id==id&&x.h==k));
+if(!hv(t.ac,t.a))return 'an IOU of '+A.n+' is no longer available';
+if(!hv(t.bc,t.b))return 'an IOU of '+B.n+' is no longer available';
+if(t.s){if(t.am>0&&A.m<t.am)return A.n+' no longer has '+F(t.am);if(t.bm>0&&B.m<t.bm)return B.n+' no longer has '+F(t.bm);
+const sn=t.sn;if(sn)for(const i of t.ap.concat(t.bp)){if((G.mg[i]?1:0)!==sn.mg[i])return S[i].n+(G.mg[i]?' was mortgaged':' was taken out of mortgage');if(trBl(i)&&!sn.hb[i])return 'houses were built on the set of '+S[i].n}}
+return ''}
+function trVal(){if(!G||!G.ps||!G.trl||!G.trl.length)return;
+G.trl=G.trl.filter(t=>{if(t.done)return true;
+if(!t.s&&ROOM&&t.a!==ME)return false;
+const w=trWhy(t);
+if(w){const A=G.ps[t.a],B=G.ps[t.b];
+if(A&&B){if(t.s)L('❌ Offer from '+A.n+' to '+B.n+' was cancelled: '+w);else L('❌ Draft offer of '+A.n+' to '+B.n+' was deleted: '+w)}
+if(!ROOM||ME===t.a||ME===t.b)toast('Offer cancelled: '+w);
+if(TSEL===t.id)TSEL=null;return false}
+if(!t.s){const A=G.ps[t.a],B=G.ps[t.b];t.am=Math.min(t.am||0,Math.max(0,Math.floor(A.m)));t.bm=Math.min(t.bm||0,Math.max(0,Math.floor(B.m)))}
+return true})}
+let TSIG='';
+const trSig=()=>{const t=G&&G.trl&&tsel();if(!t||!G.ps[t.a]||!G.ps[t.b])return '';const A=G.ps[t.a],B=G.ps[t.b],o=k=>S.map((s,i)=>G.own[i]===k?i+(G.mg[i]?'m':'')+(trBl(i)?'h':''):'').join(',');return [A.m,B.m,o(t.a),o(t.b),G.iou.map(x=>x.id+':'+x.h).join(','),t.s,t.rv||0].join('|')};
+function trLive(){if(!G||!G.ps)return;const sg=trSig();if(sg===TSIG)return;TSIG=sg;const m=$('#tm');if(!m||m.hidden)return;const ae=document.activeElement,id=ae&&ae.id,ss=ae&&ae.selectionStart;window.trd();if(id){const e=document.getElementById(id);if(e){e.focus();try{e.setSelectionRange(ss,ss)}catch(_){}}}}
+const dTV=window.draw;window.draw=function(){try{trVal()}catch(e){console.error(e)}const r=dTV.apply(this,arguments);try{trLive()}catch(e){console.error(e)}return r};
+const trd1=window.trd;window.trd=function(){const r=trd1.apply(this,arguments);try{TSIG=trSig()}catch(e){}return r};
+
+
+
+/* ---- train travel ---- */
+const RRL=()=>S.map((s,i)=>s.t=='r'?i:-1).filter(i=>i>=0);
+function trvOpts(p){if(!G||!p||G.rt!==p.pos||G.ph!='end'||G.mg[p.pos]||G.own[p.pos]!==G.cur)return[];const R=RRL(),n=R.length,a=R.indexOf(p.pos);return R.filter(i=>i!==p.pos&&G.own[i]===G.cur&&!G.mg[i]).map(i=>{const d=(R.indexOf(i)-a+n)%n;return{i,c:50*d}})}
+function trvBox(q,k){if(!q||q.out||k!==G.cur||G.win!=null||G.au||G.busy||!trvOpts(q).length)return '';return '<div class=box><div class=bt>Train travel</div><button class=btn style="margin:6px 0 0;width:100%" onclick="trvAsk()">🚆 Travel by train</button></div>'}
+let TVSEL=-1;
+function trvRender(){const p=cp(),o=trvOpts(p);let e=$('#tv');if(!o.length){if(e)e.remove();return}if(!e){e=document.createElement('div');e.id='tv';document.body.appendChild(e)}if(!o.some(x=>x.i===TVSEL))TVSEL=o[0].i;const c=o.find(x=>x.i===TVSEL).c,ok=p.m>=c;
+e.innerHTML='<div class=pkb><div class=pkt>Where do you want to travel?</div>'+o.map(x=>`<button class="tvo${x.i===TVSEL?' on':''}" onclick="trvPick(${x.i})"><span>${S[x.i].n}</span><b>${F(x.c)}</b></button>`).join('')+'<div style="margin:14px 0 12px;font-size:13px">'+(ok?'Pay '+F(c)+' to travel to '+S[TVSEL].n+'?':'You need at least '+F(c)+' in cash')+'</div><button class=pkj '+(ok?'':'disabled style="opacity:.4"')+' onclick="trvDo()">Confirm</button><button class=pkx onclick="trvNo()">Cancel</button></div>'}
+function trvAsk(){if(!G||G.busy||G.au||G.win!=null)return;if(!trvOpts(cp()).length)return;TVSEL=-1;trvRender()}
+function trvPick(i){TVSEL=i;trvRender()}
+function trvNo(){const e=$('#tv');if(e)e.remove()}
+function trvDo(){const p=cp(),o=trvOpts(p).find(x=>x.i===TVSEL);trvNo();if(!o||G.busy||G.au||G.win!=null||p.m<o.c)return;const f=S[p.pos].n,st=(o.i-p.pos+44)%44;pay(p,o.c);G.tv=1;G.rt=-1;L('🚆 '+p.n+' took the train from '+f+' to '+S[o.i].n+' for '+F(o.c));draw();mv(st)}
+gate(()=>G.cur,['trvAsk','trvPick','trvDo']);
+/* ---- casino cards ---- */
+const casOwner=()=>{const o=G.own[IX('Casino')];return o>=0&&G.ps[o]&&!G.ps[o].out?o:-1};
+const casWT=()=>casOwner()<0?'You won $100 at the casino! The bank pays you':'You won $100 at the casino! The casino owner pays you';
+const casLT=()=>casOwner()<0?'You lost $50 at the casino! Pay $50 to the bank':'You lost $150 at the casino! Pay the casino owner';
+function casWin(p){const o=casOwner();if(o<0)p.m+=100;else if(G.ps[o]===p)L(p.n+' owns the casino, so no payment is needed');else pay(G.ps[o],100,p)}
+function casLose(p){const o=casOwner();if(o<0)pay(p,50);else if(G.ps[o]===p)L(p.n+' owns the casino, so no payment is needed');else pay(p,150,G.ps[o])}
+/* ---- hospital: illness payments and addiction treatment ---- */
+const hosOwner=()=>{const o=G.own[IX('Hospital')];return o>=0&&G.ps[o]&&!G.ps[o].out?o:-1};
+function hosPay(p,a){const o=hosOwner();if(o<0)pay(p,a);else if(G.ps[o]===p)L(p.n+' owns the hospital, so no payment is needed');else pay(p,a,G.ps[o])}
+const trtBtn=q=>(q&&(q.me||q.co)&&hosOwner()>=0)?'<button class=btn style="margin:8px 0 0;width:100%" onclick="trtAsk()">💊 Addiction treatment</button>':'';
+function trtAsk(){if(!G||G.busy||G.au||G.win!=null)return;const p=cp(),o=hosOwner();if(!(p.me||p.co))return;if(o<0){toast('Nobody owns the hospital');return}let e=$('#tq');if(!e){e=document.createElement('div');e.id='tq';document.body.appendChild(e)}const self=G.ps[o]===p,ok=self||p.m>=125;e.innerHTML='<div class=pkb><div class=pkt>'+(self?'Do you want to cure your addictions for free?':'Do you want to pay '+F(125)+' to get rid of your addictions?')+'</div>'+(ok?'':'<div class=log style="margin-bottom:14px">You need at least '+F(125)+' in cash</div>')+'<button class=pkj '+(ok?'':'disabled style="opacity:.4"')+' onclick="trtDo()">Confirm</button><button class=pkx onclick="trtNo()">Cancel</button></div>'}
+function trtNo(){const e=$('#tq');if(e)e.remove()}
+function trtDo(){trtNo();if(!G||G.busy||G.au||G.win!=null)return;const p=cp(),o=hosOwner();if(!(p.me||p.co)||o<0||(G.ps[o]!==p&&p.m<125))return;p.me=0;p.co=0;if(G.ps[o]===p)L('💊 '+p.n+' was treated for free at their own hospital and is clean now');else{pay(p,125,G.ps[o]);L('💊 '+p.n+' paid '+F(125)+' to '+G.ps[o].n+' for addiction treatment and is clean now')}draw()}
+gate(()=>G.cur,['trtAsk','trtDo']);
+let LV=0,BIDS={},MYB={},AID=null,AEND=0,AEXP=null;
+const aud0=window.aud,af0=window.afin;
+window.auc=function(){const h=G.cf.au=='Hidden';G.au={i:cp().pos,h,al:(G.ord||G.ps.map((q,k)=>k)).filter(k=>!G.ps[k].out),bid:0,who:-1,t:G.cur,pass:[],bids:{},p:G.cur,sec:20,n:0,id:Date.now()};aud();trd()};
+gate(()=>G.cur,['auc']);
+window.abid=function(d,k){const a=G.au,kk=ROOM?ME:k;if(!a||a.h||kk<0||!a.al.includes(kk)||a.who===kk||G.ps[kk].m<a.bid+d){toast('Invalid bid');return}a.bid+=d;a.who=kk;a.n++;aud()};
+window.asub=async function(){const a=G.au,v=Math.max(0,Math.floor(+$('#ab').value||0));if(ME<0||v>G.ps[ME].m){toast('You cannot bid more than your cash');return}MYB[a.id]=v;try{await REF.update({bids:{[a.id]:{[ME]:v}}});toast('Bid submitted: '+F(v))}catch(e){toast('Error: '+(e.message||e))}};
+window.afin=function(){if(!G.au)return;af0();trd();toast(G.log[0])};
+window.aud=function(){const a=G&&G.au;if(!a)return aud0();let m=$('#am');if(!m){m=document.createElement('div');m.id='am';document.body.appendChild(m)}m.hidden=false;
+const s=S[a.i],N=n=>n.toLocaleString('en-US'),ks=ROOM?(ME>=0&&a.al.includes(ME)?[ME]:[]):a.al,HAM='<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M13.3 3.3l-1.4 1.4 1 1-4.6 4.6-1-1-1.4 1.4 1.1 1.1-4.5 4.5a1.5 1.5 0 000 2.1l.7.7a1.5 1.5 0 002.1 0l4.5-4.5 1.1 1.1 1.4-1.4-1-1 4.6-4.6 1 1 1.4-1.4z"/></svg>';
+const ico=s.t=='p'?GF[s.g]:(s.t=='tax'?'':s.ic||IC[s.t]||'');
+let rows,foot;
+if(s.t=='p'){const mu=[1,5,15,45,80,125],lb=['with rent','with one house','with two houses','with three houses','with four houses','with a hotel'];rows=mu.map((x,j)=>`<div class=dr><span>${lb[j]}</span><b>${F(s.r*x)}</b></div>`).join('');foot=`<div><small>Price</small><b>${F(s.pr)}</b></div><div><small>🏠 House</small><b>${F(s.h)}</b></div><div><small>🏨 Hotel</small><b>${F(s.h)}</b></div>`}
+else if(s.t=='r'){rows=[1,2,3,4].map(c=>`<div class=dr><span>${c} owned</span><b>${F(25*2**(c-1))}</b></div>`).join('');foot=`<div><small>Price</small><b>${F(s.pr)}</b></div>`}
+else if(s.t=='hos'){rows=`<div class=dr><span>Random rent</span><b>${F(25)} – ${F(75)}</b></div>`;foot=`<div><small>Price</small><b>${F(s.pr)}</b></div>`}
+else if(s.t=='cas'){rows=`<div class=dr><span>You pay owner</span><b>${F(100)} / ${F(125)}</b></div><div class=dr><span>Owner pays you</span><b>${F(50)} / ${F(75)}</b></div>`;foot=`<div><small>Price</small><b>${F(s.pr)}</b></div>`}
+else{rows=`<div class=dr><span>1 owned</span><b>4× dice</b></div><div class=dr><span>2 owned</span><b>10× dice</b></div>`;foot=`<div><small>Price</small><b>${F(s.pr)}</b></div>`}
+const deed=`<div class=deed><h4>${s.n}</h4><div class=dh><u>when</u><u>get</u></div>${rows}<div class=dft>${foot}</div></div>`;
+let ctl;
+if(a.h){const x=ks.length?G.ps[ks[0]]:null;ctl=x?`<div class=al>I'm bidding... <small>(cash ${F(x.m)})</small></div><div class=hb><input id=ab type=number min=0 placeholder="Your secret bid" value="${MYB[a.id]||''}"><button class=bb onclick=asub()>Submit / Edit</button></div><div class=hn>Your bid is visible only to you and can be edited until time runs out</div>`:'<div class=hn>You are watching this auction</div>'}
+else ctl=ks.length?ks.map(k=>{const x=G.ps[k];return `<div class=al>${ks.length>1?`<b style="color:${x.c}">${x.n}</b> `:''}I'm bidding... <small>(cash ${F(x.m)})</small></div><div class=bbs>`+[2,10,100].map(d=>`<button class=bb ${a.who==k||x.m<a.bid+d?'disabled':''} onclick="abid(${d},${k})"><b>${F(a.bid+d)}</b><small>+${N(d)}</small></button>`).join('')+`</div>`}).join(''):'<div class=hn>You are watching this auction</div>';
+const wh=a.h?'':(a.who>=0?`<span class=by><i style="background:${G.ps[a.who].c}"></i>${G.ps[a.who].n}</span>`:'');
+m.innerHTML=`<div class=ac><div class=at0>Auction${a.h?' (Hidden)':''}${a.sl!=null&&G.ps[a.sl]?' · sold by '+G.ps[a.sl].n:''}</div><div class=ah><span class=ai>${ico}</span>${s.n}</div><div class=ab2><div class=al0><div class=lb>Current bid</div><div class=cb2>${a.h?'Hidden':F(a.bid)}${wh}</div><div class=tm><div class=bar><i id=bf></i></div><div class=en>Ends in <span id=at>${N(a.h?20:10)}</span>... ${HAM}</div></div>${ctl}</div>${deed}</div></div>`;push()};
+async function aexp(){const a=G&&G.au;if(!a)return;const key=a.id+':'+a.n;if(AEXP===key)return;AEXP=key;if(a.h&&ROOM){try{a.bids={...(((await REF.get()).data().bids||{})[a.id]||{})}}catch(e){}if(G.au!==a)return}aend()}
+setInterval(()=>{const a=G&&G.au;if(!a){AID=null;return}const key=a.id+':'+(a.h?0:a.n);if(key!==AID){AID=key;AEND=Date.now()+(a.h?20000:10000)}if(a.h&&!ROOM)return;const left=Math.max(0,AEND-Date.now()),e=$('#at');if(e)e.textContent=Math.ceil(left/1000).toLocaleString('en-US');const bf=$('#bf');if(bf)bf.style.width=(left/(a.h?20000:10000)*100)+'%';if(left<=0&&Date.now()-AEND>=(ROOM&&ME!==G.cur?1500:0))aexp()},250);
+const SVG=b=>`<svg viewBox="0 0 24 24" width="1em" height="1em">${b}</svg>`,FL=b=>SVG(`<clipPath id=fcp><circle cx=12 cy=12 r=11.5 /></clipPath><g clip-path="url(#fcp)">${b}</g><circle cx=12 cy=12 r=11.5 fill=none stroke="#fff6" />`),RC3=(a,b,c,v)=>v?`<rect width=8 height=24 fill="${a}"/><rect x=8 width=8 height=24 fill="${b}"/><rect x=16 width=8 height=24 fill="${c}"/>`:`<rect width=24 height=8 fill="${a}"/><rect y=8 width=24 height=8 fill="${b}"/><rect y=16 width=24 height=8 fill="${c}"/>`;
+Object.assign(GF,{br:FL(RC3('#239f40','#fff','#da0000')+'<circle cx=12 cy=12 r=2.4 fill=none stroke="#da0000" stroke-width=1.2 />'),lb:FL(RC3('#ce1126','#fff','#111')+'<circle cx=12 cy=12 r=1.8 fill="#c8a415" />'),pk:FL('<rect width=24 height=24 fill="#e30a17"/><circle cx=10.5 cy=12 r=5.2 fill="#fff"/><circle cx=12 cy=12 r=4.2 fill="#e30a17"/><circle cx=15.8 cy=12 r=1.6 fill="#fff"/>'),or:FL(RC3('#009246','#fff','#ce2b37',1)),rd:FL(RC3('#0055a4','#fff','#ef4135',1)),yl:FL(RC3('#111','#dd0000','#ffce00')),gr:FL('<rect width=24 height=24 fill="#fff"/><circle cx=12 cy=12 r=6 fill="#bc002d"/>'),bl:FL([...Array(7)].map((_,i)=>`<rect y="${i*24/7}" width=24 height="${24/7+.1}" fill="${i%2?'#fff':'#b22234'}"/>`).join('')+'<rect width=12 height=13.7 fill="#3c3b6e"/>')});
+const BOLT=SVG('<path d="M13.5 2L5 13.5h6L10 22l9-12h-6.2z" fill="#facc15" stroke="#a16207" stroke-width="1.2" stroke-linejoin="round"/>'),TAP=SVG('<path d="M12 2C9.2 6.2 5.8 9.6 5.8 13.8a6.2 6.2 0 0012.4 0C18.2 9.6 14.8 6.2 12 2z" fill="#38bdf8" stroke="#075985" stroke-width=1.2 stroke-linejoin=round /><path d="M12 2C10.6 5 8.4 7.4 7.2 10c3 1.2 7.6 1.2 9.6 0C15.6 7.4 13.4 5 12 2z" fill="#7dd3fc"/><path d="M8.9 14.2a3.2 3.2 0 002.5 3" stroke="#e0f2fe" stroke-width=1.6 fill=none stroke-linecap=round /><circle cx=9.6 cy=11.8 r=1.1 fill="#fff"/><path d="M2 21.4c2.2-1.6 4.4-1.6 6.6 0s4.4 1.6 6.6 0 4.4-1.6 6.6 0" stroke="#22d3ee" stroke-width=1.7 fill=none stroke-linecap=round /><path d="M2 23c2.2-1.2 4.4-1.2 6.6 0s4.4 1.2 6.6 0 4.4-1.2 6.6 0" stroke="#0ea5e9" stroke-width=1.1 fill=none stroke-linecap=round opacity=.7 />');
+Object.assign(IC,{go:SVG('<path d="M3 12h13M11 5l8 7-8 7" fill=none stroke="#4ade80" stroke-width=3 stroke-linecap=round stroke-linejoin=round />'),jail:SVG('<rect x=3 y=4 width=18 height=16 rx=2 fill="#1b2a4d" stroke="#c4b5fd" stroke-width=1.5 /><path d="M8 4v16M12 4v16M16 4v16" stroke="#c4b5fd" stroke-width=1.6 />'),gj:SVG('<path d="M12 2.5c-4.7 0-8 3-8 7.2 0 2.5 1.2 4.3 3 5.4V19h10v-3.9c1.8-1.1 3-2.9 3-5.4 0-4.2-3.3-7.2-8-7.2z" fill="#f3f0ff"/><circle cx=8.8 cy=10.5 r=2.2 fill="#121b33"/><circle cx=15.2 cy=10.5 r=2.2 fill="#121b33"/><path d="M12 13l-1.2 2.4h2.4z" fill="#121b33"/><path d="M9.5 19v2.3M12 19v2.3M14.5 19v2.3" stroke="#f3f0ff" stroke-width=1.6 />'),cc:SVG('<rect x=2.5 y=9 width=19 height=11 rx=2 fill="#e88a1a" stroke="#7a3d05" stroke-width=1.3 /><path d="M2.5 11V8a5 5 0 015-5h9a5 5 0 015 5v3z" fill="#f5a83a" stroke="#7a3d05" stroke-width=1.3 /><rect x=10 y=10 width=4 height=5 rx=1 fill="#fde68a" stroke="#7a3d05" />'),ch:SVG('<defs><linearGradient id=qg x1=0 y1=0 x2=1 y2=1><stop offset=0 stop-color="#ff9ad5"/><stop offset=1 stop-color="#c026d3"/></linearGradient></defs><path d="M8 8.5a4 4 0 118 0c0 2.5-4 2.8-4 6" fill=none stroke="url(#qg)" stroke-width=3.2 stroke-linecap=round /><circle cx=12 cy=19.5 r=1.9 fill="url(#qg)"/>'),park:SVG('<path d="M12 21c0-6 .5-9 1.5-12" stroke="#a16207" stroke-width=2 fill=none stroke-linecap=round /><path d="M13.5 9C10 4 5 5.5 3.5 8.5 7 6.5 10 8 13.5 9zM13.5 9c1-5 6-6 8-3.5-3.5-.5-6 .5-8 3.5zM13.5 9C16 12 20 12 21 15c-3-1.5-5.5-2-7.5-6zM13.5 9c-3 2-4.5 5-4 7.5 1-3.5 2.5-5 4-7.5z" fill="#34d399"/><ellipse cx=12 cy=21.5 rx=7 ry=1.5 fill="#fde68a"/>'),tax:SVG('<circle cx=12 cy=12 r=9 fill="#fbbf24" stroke="#92400e" stroke-width=1.5 /><text x=12 y=16.5 text-anchor=middle font-size=12 font-weight=700 fill="#92400e">$</text>'),r:SVG('<rect x=9.5 y=0.8 width=5 height=2.2 rx=1.1 fill="#fbbf24" stroke="#92400e" stroke-width=.7 /><rect x=4 y=2.6 width=16 height=15.4 rx=4.2 fill="#ef4444" stroke="#7f1d1d" stroke-width=1.2 /><rect x=4.6 y=13.2 width=14.8 height=1.9 fill="#fde047"/><rect x=6.4 y=5 width=11.2 height=6.2 rx=1.9 fill="#bae6fd" stroke="#0c4a6e" stroke-width=1 /><path d="M12 5v6.2M6.4 8.1h11.2" stroke="#0c4a6e" stroke-width=.8 /><circle cx=8 cy=16.2 r=1.35 fill="#fef08a" stroke="#a16207" stroke-width=.7 /><circle cx=16 cy=16.2 r=1.35 fill="#fef08a" stroke="#a16207" stroke-width=.7 /><path d="M6.5 22.4l1.7-4M17.5 22.4l-1.7-4" stroke="#64748b" stroke-width=1.9 stroke-linecap=round /><path d="M2.5 22.6h19" stroke="#94a3b8" stroke-width=1.7 stroke-linecap=round />')});
+Object.assign(IC,{
+hos:SVG('<rect x="3" y="8" width="18" height="13" rx="1.5" fill="#f1f5f9" stroke="#475569" stroke-width="1.2"/><rect x="8.5" y="2.5" width="7" height="7" rx="1.5" fill="#ef4444" stroke="#7f1d1d" stroke-width="1"/><path d="M12 3.8v4.4M9.8 6h4.4" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="10" y="15" width="4" height="6" rx="1" fill="#38bdf8" stroke="#075985" stroke-width=".8"/><rect x="5" y="11" width="3" height="3" rx=".6" fill="#7dd3fc"/><rect x="16" y="11" width="3" height="3" rx=".6" fill="#7dd3fc"/><rect x="5" y="16" width="3" height="3" rx=".6" fill="#7dd3fc"/><rect x="16" y="16" width="3" height="3" rx=".6" fill="#7dd3fc"/>'),
+cas:SVG('<rect x="3.5" y="3" width="15" height="18" rx="2.5" fill="#dc2626" stroke="#7f1d1d" stroke-width="1.2"/><rect x="5.5" y="6" width="11" height="6.5" rx="1" fill="#fef9c3" stroke="#a16207" stroke-width=".9"/><path d="M9.2 6v6.5M12.8 6v6.5" stroke="#a16207" stroke-width=".6"/><text x="7.3" y="11.2" font-size="4.6" font-weight="800" text-anchor="middle" fill="#dc2626">7</text><text x="11" y="11.2" font-size="4.6" font-weight="800" text-anchor="middle" fill="#dc2626">7</text><text x="14.7" y="11.2" font-size="4.6" font-weight="800" text-anchor="middle" fill="#dc2626">7</text><rect x="6.5" y="15" width="9" height="3.2" rx="1" fill="#fbbf24" stroke="#92400e" stroke-width=".7"/><path d="M20.5 8.5v5" stroke="#94a3b8" stroke-width="1.4" stroke-linecap="round"/><circle cx="20.5" cy="7.2" r="1.7" fill="#f43f5e" stroke="#881337" stroke-width=".6"/>'),
+meth:SVG('<path d="M11.5 12.2L19.5 5.2" stroke="#0369a1" stroke-width="4.4" stroke-linecap="round"/><path d="M11.5 12.2L19.5 5.2" stroke="#7dd3fc" stroke-width="2.6" stroke-linecap="round"/><path d="M12.8 11L18 6.5" stroke="#e0f2fe" stroke-width=".9" stroke-linecap="round"/><circle cx="7.5" cy="15.5" r="5.2" fill="#38bdf8" stroke="#0369a1" stroke-width="1.2"/><circle cx="7.5" cy="15.5" r="3.6" fill="#bae6fd"/><path d="M4.8 14.5a3 3 0 011.8-2" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="8.8" cy="17" r="1.1" fill="#f8fafc"/><circle cx="6.4" cy="17.6" r=".7" fill="#f8fafc"/><path d="M21 2.4c-1.3 1 1 1.7 0 3.2" stroke="#cbd5e1" stroke-width="1" fill="none" stroke-linecap="round"/>'),
+coc:SVG('<path d="M3.5 13.5C3 7 8.5 2.8 15.5 3c.6 7-3.6 11.8-12 10.5z" fill="#22c55e" stroke="#14532d" stroke-width="1.1" stroke-linejoin="round"/><path d="M4.4 12.7L13.2 5" stroke="#bbf7d0" stroke-width="1" stroke-linecap="round"/><path d="M7.5 9.6l3.2.8M9.6 7.6l3 .4" stroke="#86efac" stroke-width=".7" stroke-linecap="round"/><path d="M8.5 21.5c.8-4.2 3.4-6.6 7-6.6s6.2 2.4 7 6.6z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1" stroke-linejoin="round"/><path d="M11.6 19.2c1.3-1.4 3.2-1.8 5-1.2" stroke="#e2e8f0" stroke-width="1" fill="none" stroke-linecap="round"/><circle cx="20.5" cy="13.4" r=".6" fill="#f8fafc"/><circle cx="18.6" cy="11.8" r=".5" fill="#f8fafc"/><circle cx="22" cy="16" r=".5" fill="#f8fafc"/><path d="M2 22.3h5" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round"/>')
+});S.forEach(q=>{if(q.n=='Income Tax')q.pct=20});
+S.forEach(s=>{if(s.t=='u')s.ic=s.n=='Water Works'?TAP:BOLT});
+function bankrupt(k){const q=G.ps[k];if(!q||q.out||G.win!=null||G.busy)return;
+/* 1) debts: negative cash + IOUs this player owes (face value, no interest). Debts to the bank are one claim; each real creditor is one claim */
+G.dc=G.dc||[];G.dc.forEach(x=>{if(x.h==k)x.h=-1});
+const cl={};let dcT=0;
+G.dc.forEach(x=>{if(x.d!=k)return;dcT+=x.amt;if(x.h>=0&&!G.ps[x.h].out)cl[x.h]=(cl[x.h]||0)+x.amt});
+G.dc=G.dc.filter(x=>x.d!=k);
+let bankC=Math.max(0,(q.m<0?-q.m:0)-dcT);
+G.iou.forEach(x=>{if(x.d!=k)return;if(x.h>=0&&x.h!=k&&!G.ps[x.h].out)cl[x.h]=(cl[x.h]||0)+x.amt;else bankC+=x.amt});
+G.iou=G.iou.filter(x=>x.d!=k);
+/* 2) IOUs this player holds from others move to the bank: the debtor must pay it in full with interest when it is due */
+G.iou.forEach(x=>{if(x.h==k){x.h=-1;if(x.ref==k)x.ref=x.d;L('📜 IOU of '+G.ps[x.d].n+' ('+F(x.amt)+'+'+x.p+'%) was transferred to the bank')}});
+/* 3) sell all houses and hotels first, then the properties */
+let hv=0,pv=0,hn=0,pn=0;
+S.forEach((s,i)=>{if(G.own[i]==k&&G.hs[i]){hv+=G.hs[i]*s.h/2;hn+=G.hs[i];G.hs[i]=0}});
+S.forEach((s,i)=>{if(G.own[i]==k){if(!G.mg[i])pv+=saleV(s);pn++;G.own[i]=-1;G.mg[i]=false}});
+if(hn)L(q.n+' sold '+hn+' house'+(hn==1?'':'s')+'/hotel(s) to the bank for '+F(hv));
+if(pn)L(q.n+' sold '+pn+' propert'+(pn==1?'y':'ies')+' to the bank for '+F(pv));
+/* 4) share the cash among all claims with equal priority: small claims are paid in full first, the largest claims absorb the shortfall; what is not covered burns */
+let A=Math.max(0,q.m)+hv+pv;
+const cs=Object.keys(cl).map(h=>({h:+h,a:cl[h]}));if(bankC>0)L('🏦 Debt to the bank: '+F(bankC)+' is written off');
+cs.sort((x,y)=>x.a-y.a);let n=cs.length;
+cs.forEach(c=>{const pay=n==1?Math.min(c.a,A):Math.min(c.a,Math.floor(A/n));A-=pay;n--;
+if(c.h>=0){G.ps[c.h].m+=pay;L('💸 '+G.ps[c.h].n+' received '+F(pay)+' of the '+F(c.a)+' owed by '+q.n+(pay<c.a?' ('+F(c.a-pay)+' lost)':''))}
+else L('🏦 Debt to the bank: '+F(c.a)+', covered '+F(pay)+(pay<c.a?' ('+F(c.a-pay)+' burned)':''))});
+if(G.dm){G.dm.p=G.dm.p.filter(x=>x!=k);if(!G.dm.p.length||G.dm.o===k)G.dm=null}q.out=true;q.m=0;G.im=G.im.filter(x=>x.to!=k);G.trl=(G.trl||[]).filter(t=>t.a!==k&&t.b!==k);
+if(G.au){const a=G.au;a.al=a.al.filter(x=>x!=k);if(a.who===k){a.who=-1;a.bid=0}if(!a.al.length)G.au=null}
+L(q.n+' went bankrupt!');
+if(k===G.cur){next();trd();return}
+const al=G.ps.filter(x=>!x.out);if(al.length==1)G.win=G.ps.indexOf(al[0]);draw();trd();aud()}
+let BKT=0;function bkClick(){const k=ROOM?ME:G.cur;if(!G||k<0||G.win!=null||G.ps[k].out)return;if(G.busy){toast('Please wait...');return}if(Date.now()-BKT>3500){BKT=Date.now();toast('Tap again to confirm bankruptcy');return}BKT=0;bankrupt(k)}
+let MPC=false;function mpTog(){MPC=!MPC;REMOTE=1;try{draw()}finally{REMOTE=0}}
+const d3=window.draw;window.draw=function(){d3.apply(this,arguments);if(!G||!G.ps)return;const bw=$('#bw');if(bw)bw.className=G.busy?'busy':'';
+if(matchMedia('(min-width:900px)').matches){const c=$('#c'),a=$('#ab2'),l=$('#p #lg');if(c){const o=c.querySelector('.cl');if(o)o.remove();if(a)c.appendChild(a);if(l){const ll=$('#ll');if(ll&&matchMedia('(min-width:1180px)').matches){const t=document.createElement('div');t.className='bt';t.textContent='Game log';ll.replaceChildren(t,l)}else c.appendChild(l)}}}
+const k=ROOM?ME:G.cur,q=k>=0?G.ps[k]:null,pb=[...document.querySelectorAll('.log')].find(x=>x.textContent.includes('Press and hold')),box=pb&&pb.parentElement;if(!box)return;let h='';
+if(q&&!q.out&&G.win==null)h+='<div class=bkr><button class=bkb onclick=bkClick()>🏳️ Bankruptcy</button>'+(window.saBtn?saBtn(k):'')+'</div>';
+if(q){const my=S.map((s,i)=>G.own[i]==k?i:-1).filter(i=>i>=0);h+=`<div class=box><button type=button class="bt mph${MPC?' cl':''}" aria-expanded="${!MPC}" onclick="mpTog()">My properties (${my.length}) <svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2.6 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M6 15l6-6 6 6"/></svg></button>`+(MPC?'':'<div class=mpb>'+(my.map(i=>{const s=S[i];return `<div class=mr style="cursor:pointer" onclick="openAct(${i})"><span class=dot style="background:${GC[s.g]||'#888'}"></span>${s.t=='p'?GF[s.g]:s.ic||IC[s.t]||''}<b>${s.n}${G.mg[i]?' (mortgaged)':''}</b>${G.hs[i]?(G.hs[i]==5?'🏨':'🏠'.repeat(G.hs[i])):''}</div>`}).join('')||'<div class=log style="text-align:center">You do not own any properties yet</div>')+'</div>')+trtBtn(q)+'</div>'}
+box.insertAdjacentHTML('afterend',h+(window.dmBox?dmBox(q,k):'')+trvBox(q,k));if(ROOM&&q&&q.out)$('#p').insertAdjacentHTML('afterbegin','<div class=box style="border-top:4px solid #f26b4b">You are bankrupt; you can only watch the game.</div>')};
+let TIPI=-1,PIN=false;
+const viewer=()=>ROOM?ME:G.cur;
+function showTip(i,pin){const t=$('#tip');if(!t||!G||!G.ps)return;TIPI=i;PIN=!!pin;t.innerHTML=cardH(i);t.classList.toggle('pin',PIN);t.hidden=false}
+function hideTip(){clearTimeout(tt);TIPI=-1;PIN=false;const t=$('#tip');if(t){t.hidden=true;t.classList.remove('pin')}}
+function actCan(i){const v=viewer(),s=S[i],p=v>=0?G.ps[v]:null,hs=s.t=='p'?grp(s.g).map(j=>G.hs[j]):[0],turn=!!p&&G.cur===v&&G.win==null&&!G.au&&!G.busy;
+return{build:turn&&s.t=='p'&&mono(i,v)&&!grp(s.g).some(j=>G.mg[j])&&G.hs[i]<5&&(!cf('eb')||G.hs[i]<=Math.min(...hs))&&p.m>=s.h,sell:turn&&s.t=='p'&&G.hs[i]>0&&(!cf('eb')||G.hs[i]>=Math.max(...hs)),mort:turn&&(G.mg[i]?p.m>=Math.ceil(s.pr*.55):!grp(s.g).some(j=>G.hs[j]))}}
+function actHtml(i){const s=S[i],c=actCan(i),h=G.hs[i],b=(act,ic,sg,cost,tip,ok)=>`<button ${ok?'':'disabled'} title="${tip}" onclick="actDo('${act}')"><span class=ic2>${ic}${sg?`<sup>${sg}</sup>`:''}</span><small>${cost}</small></button>`;
+let x='';
+if(s.t=='p'){x+=b('b',h==4?'🏨':'🏠','+','−'+F(s.h),h==4?'Build a hotel':'Build a house',c.build);x+=b('s',h==5?'🏨':'🏠','−','+'+F(s.h/2),h==5?'Sell the hotel':'Sell a house',c.sell)}
+if(G.mg[i])x+=b('m','🔓','','−'+F(Math.ceil(s.pr*.55)),'Unmortgage',c.mort);
+else if(cf('mg')&&!NM(s))x+=b('m','🏦','','+'+F(s.pr/2),'Mortgage',c.mort);
+else x+=b('m','💰','','+'+F(saleV(s)),'Sell to bank',c.mort);
+return x}
+function cardH(i){let h=tipH(i);const v=viewer(),s=S[i];if(v>=0&&G.ps[v]&&!G.ps[v].out&&G.win==null&&BUY(s.t)&&G.own[i]==v)h+=`<div class=acts>${actHtml(i)}</div>`;return h}
+function openAct(i){if(!G||!G.ps)return;showTip(i,true)}
+function actDo(a){if(TIPI<0)return;const i=TIPI;if(a=='b')hb(i,1);else if(a=='s')hb(i,-1);else mort(i)}
+function refreshAct(){if(TIPI<0)return;const t=$('#tip');if(!G||!G.ps){hideTip();return}t.innerHTML=cardH(TIPI)}
+bw.addEventListener('click',e=>{if(e.target.closest('#tip'))return;const sq=e.target.closest('.sq');if(!sq||!G||!G.ps)return;const i=+sq.dataset.i;if(PIN&&TIPI==i)hideTip();else showTip(i,true)});
+document.addEventListener('pointerdown',e=>{if(!PIN)return;if(!e.target.closest('#tip,.sq,.mr'))hideTip()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape')hideTip()});
+addEventListener('resize',hideTip);
+const d4=window.draw;window.draw=function(){d4.apply(this,arguments);refreshAct();
+if(ROOM&&G&&G.ps&&G.win==null&&ME!==G.cur){const ab=$('#ab2');if(ab){const f=ab.firstElementChild;ab.innerHTML=(f&&f.querySelector('.dot')?f.outerHTML:'')+`<div class="log wt">Waiting for ${G.ps[G.cur].n}...</div>`}}};
+matchMedia('(min-width:900px)').addEventListener('change',()=>{if(G){REMOTE=1;try{draw()}finally{REMOTE=0}}});
+</script>
+<script>
+/* ===== Poker minigame integration (state lives in G.pk and syncs through the existing room document) ===== */
+const pzE = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pzC = s => '23456789TJQKA'.indexOf(s[0]) + 'cdhs'.indexOf(s[1]) * 13;
+const pzCard = (c, z = '') => { if (c == null) return `<i class="pzc back ${z}"></i>`; const s = Math.floor(c / 13); return `<i class="pzc ${s == 1 || s == 2 ? 'r' : ''} ${z}"><b>${'23456789TJQKA'[c % 13].replace('T', '10')}</b>${'♣♦♥♠'[s]}</i>`; };
+const PZG = [['Royal Flush', 'A-K-Q-J-10, all one suit', 'As Ks Qs Js Ts'], ['Straight Flush', '5 in a row, one suit', '9h 8h 7h 6h 5h'],
+  ['Four of a Kind', '4 cards of the same rank', 'Qs Qh Qd Qc 4s'], ['Full House', '3 of a kind + a pair', 'Js Jh Jd 8s 8h'],
+  ['Flush', '5 cards of one suit', 'Kd 9d 7d 5d 2d'], ['Straight', '5 in a row, any suits', '9c 8d 7h 6s 5c'],
+  ['Three of a Kind', '3 cards of the same rank', '7s 7h 7d Kc 3s'], ['Two Pair', 'Two different pairs', 'As Ah 8d 8c 4s'],
+  ['One Pair', '2 cards of the same rank', 'Ts Th 8d 5c 2s'], ['High Card', 'None of the above', 'As Jh 8d 5c 2s']];
+const PZ_TURN = 45000, PZ_CD = 5000;
+let PKM = null, PKV = false, PZS = {};
+const pzCi = () => S.findIndex(s => s.t == 'cas');
+const pzNm = k => pzE(G.ps[k].n);
+const pzAct = () => Object.keys(G.pk.inv).filter(k => G.pk.inv[k] == 'acc').map(Number);
+const pzCtl = k => ROOM ? ME === k : true;
+function pzCan() {
+  const v = viewer();
+  if (G.win != null) return 'The game is over';
+  if (v < 0 || G.own[pzCi()] !== v) return 'Only the Casino owner can create a match';
+  if (G.cur !== v) return 'You can only create a match during your own turn';
+  if (G.pk || G.cn) return 'A casino match is already open';
+  return '';
+}
+function pzMenu() { const e = pzCan(); if (e) { toast(e); return } PKM = { st: 0, sel: [] }; pzMR(); }
+function pzM(x) { PKM = x < 0 ? null : Object.assign(PKM, { st: x }); pzMR(); }
+function pzT(k) { const i = PKM.sel.indexOf(k); i < 0 ? PKM.sel.push(k) : PKM.sel.splice(i, 1); pzMR(); }
+function pzSend() { const e = pzCan() || pzTn(); if (e) { toast(e); PKM = null; pzMR(); return } if (PKM.sel.length < 2) return; PKM.sel.includes(viewer()) ? pzM(2) : pzDo(1); }
+function pzDo(role) {
+  const e = pzCan() || pzTn(); if (e) { toast(e); PKM = null; pzMR(); return }
+  const v = viewer(), inv = {}; PKM.sel.forEach(k => inv[k] = k === v ? (role ? 'acc' : 'spec') : 'pend');
+  G.pkTn = G.tn || 0; G.pk = { id: Date.now(), ph: 'inv', owner: v, inv, rd: {}, cd: null, eng: null };
+  L('🎰 ' + G.ps[v].n + ' invited players to a poker match at the Casino'); PKM = null; pzChk(); draw();
+}
+function pzChk() {
+  const pk = G.pk; if (!pk || pk.ph != 'inv' || Object.values(pk.inv).includes('pend')) return;
+  if (pzAct().length < 2) { L('🎰 Poker match cancelled: fewer than 2 players accepted'); G.pk = null; G.pkTn = null; return }
+  pk.ph = 'lobby'; pk.rd = {}; pk.cd = null;
+}
+function pzAns(k, a) {
+  const pk = G.pk; if (!pk || pk.ph != 'inv' || pk.inv[k] != 'pend' || !pzCtl(k)) return;
+  pk.inv[k] = a ? 'acc' : 'dec'; pzChk(); draw();
+}
+function pzRdy(k) {
+  const pk = G.pk; if (!pk || pk.ph != 'lobby' || pk.inv[k] != 'acc' || !pzCtl(k)) return;
+  pk.rd[k] = !pk.rd[k]; const a = pzAct(); pk.cd = a.length >= 2 && a.every(x => pk.rd[x]) ? Date.now() + PZ_CD : null; draw();
+}
+function pzLeave(k) {
+  const pk = G.pk; if (!pk || pk.ph != 'lobby' || pk.inv[k] != 'acc' || !pzCtl(k)) return;
+  pk.inv[k] = 'left'; delete pk.rd[k]; pk.cd = null; L('🎰 ' + G.ps[k].n + ' left the poker lobby');
+  if (pzAct().length < 2) { L('🎰 Poker match cancelled: fewer than 2 players'); G.pk = null; G.pkTn = null; PKV = false }
+  draw();
+}
+function pzCancel() { const pk = G.pk; if (!pk || (pk.ph != 'inv' && pk.ph != 'lobby') || (ROOM && ME !== pk.owner)) return; L('🎰 Poker match cancelled by the Casino owner'); G.pk = null; G.pkTn = null; PKV = false; draw(); }
+function pzStart() {
+  const pk = G.pk; if (!pk || pk.ph != 'lobby' || !pk.cd || Date.now() < pk.cd) return;
+  const a = pzAct().filter(k => G.ps[k] && !G.ps[k].out && G.ps[k].m >= 1);
+  if (a.length < 2 || !a.every(k => pk.rd[k])) { pk.cd = null; draw(); return }
+  G.pkBtn = (G.pkBtn || 0) + 1;
+  pk.eng = Poker.create({ players: a.map(k => ({ id: k, balance: Math.floor(G.ps[k].m) })), button: G.pkBtn % a.length, owner: pk.owner, raiseMin: 50 });
+  pk.ph = 'play'; pk.cd = null; pk.dl = Date.now() + PZ_TURN;
+  L('🎰 Poker hand started: ' + a.map(k => G.ps[k].n).join(', ')); draw();
+}
+// Bets leave the Monopoly balance as they are committed; payouts are applied once at the end.
+function pzSync(before) {
+  const pk = G.pk, e = pk.eng; e.players.forEach((p, i) => { G.ps[p.id].m -= p.total - before[i]; });
+  pk.dl = Date.now() + PZ_TURN;
+  if (!e.done) return;
+  const d = Poker.takePayout(e); if (!d) return;
+  Object.keys(d).forEach(k => { const p = e.players.find(x => x.id == k); G.ps[k].m += d[k] + (p ? p.total : 0); });
+  const r = e.result, w = [...new Set(r.pots.flatMap(p => p.winners))];
+  pk.ph = 'end'; L('🎰 Poker finished: ' + (w.length ? w.map(k => G.ps[k].n).join(', ') + ' won' : 'no contested pot') + ' · Pot ' + F(r.pots.reduce((x, q) => x + q.amount, 0)) + ' · Casino commission (10%, rounded down) ' + F(r.commission));
+}
+function pzErr(t) { const e = $('#pzer'); if (e) e.textContent = t; }
+function pzDo2(type) {
+  const pk = G.pk; if (!pk || pk.ph != 'play') return;
+  const e = pk.eng, k = ROOM ? ME : e.players[e.toAct].id, el = $('#pzamt'), raw = el ? el.value.trim() : '';
+  const amount = type == 'bet' || type == 'raise' ? (raw === '' ? NaN : +raw) : undefined;
+  const before = e.players.map(p => p.total), r = Poker.act(e, k, { type, amount, seq: e.seq });
+  if (!r.ok) { pzErr(r.error); return }
+  pzSync(before); draw();
+}
+function pzTimeout() {
+  const pk = G.pk, e = pk && pk.eng; if (!e || e.done) return;
+  const before = e.players.map(p => p.total), n = G.ps[e.players[e.toAct].id].n;
+  if (Poker.timeoutAct(e).ok) { L('⏱️ ' + n + ' timed out'); pzSync(before); draw(); }
+}
+function pzClose() { const pk = G.pk; PKV = false; if (pk && pk.ph == 'end' && (!ROOM || ME === pk.owner)) G.pk = null; draw(); }
+// While a hand is being played the table is locked open for everyone (players, folded players, spectators);
+// the only exception is a guest whose connection to the host is lost, so they can reach the Reconnect button.
+const pzLock = () => { const pk = G && G.pk; return !!pk && pk.ph == 'play' && !(ROOM && !window.N_.host && !(window.N_.up && window.N_.up.readyState == 'open')); };
+function pzHide() { if (pzLock()) return; PKV = false; pzUI(); }
+function pzShow() { PKV = true; pzUI(); }
+function pzMR() {
+  let m = $('#pzm'); if (!m) { m = document.createElement('div'); m.id = 'pzm'; document.body.appendChild(m) }
+  if (!PKM) { m.hidden = true; return } m.hidden = false; let h;
+  if (PKM.st == 0) h = `<b>🎰 Betting</b><button class=btn ${pzTn() ? 'disabled' : ''} onclick=pzM(1)>♠ Poker${pzTn() ? ' (used this turn)' : ''}</button><button class=btn ${cnUsed() >= 3 ? 'disabled' : ''} onclick=pzM(10)>Coin flip (${Math.max(0, 3 - cnUsed())} left this turn)</button><button class="btn g" onclick=pzM(-1)>Close</button>`;
+  else if (PKM.st == 10) h = cnAmtUI(); else if (PKM.st == 11) h = cnSelUI(); else if (PKM.st == 1) h = `<b>Select players</b>` + G.ps.map((q, k) => q.out ? '' : `<div class="pzs${PKM.sel.includes(k) ? ' on' : ''}" onclick=pzT(${k})>${pzE(q.n)}</div>`).join('') +
+    `<button class=btn ${PKM.sel.length < 2 ? 'disabled' : ''} onclick=pzSend()>Send</button><button class="btn g" onclick=pzM(-1)>Close</button>`;
+  else h = `<b>Do you want to play?</b><button class=btn onclick=pzDo(1)>Player</button><button class="btn g" onclick=pzDo(0)>Spectator</button>`;
+  m.innerHTML = `<div class=pzb>${h}</div>`;
+}
+function pzMe() { const pk = G.pk; return ROOM ? ME : (pk.eng && !pk.eng.done ? pk.eng.players[pk.eng.toAct].id : viewer()); }
+function pzGuide() {
+  return '<div class=pzg><b>Hand rankings</b><div class=pzgs>strongest → weakest</div>' + PZG.map((g, i) => `<div class=pzgh><b>${i + 1}. ${g[0]}</b><small>${g[1]}</small><div>${g[2].split(' ').map(c => pzCard(pzC(c), 'sm')).join('')}</div></div>`).join('') + '</div>';
+}
+function pzBody() {
+  const pk = G.pk, k = pzMe(), sp = pk.eng ? !pk.eng.players.some(p => p.id === k) : pk.inv[k] != 'acc';
+  if (pk.ph == 'lobby') {
+    const a = pzAct(), sps = Object.keys(pk.inv).filter(x => pk.inv[x] == 'spec' || pk.inv[x] == 'dec' || pk.inv[x] == 'left');
+    return `<h3>Poker lobby</h3>` + a.map(x => `<div class=pzp><span>${pzNm(x)}</span><b class="${pk.rd[x] ? 'ok' : 'no'}">${pk.rd[x] ? '✔ Ready' : 'Not ready'}</b>${pzCtl(x) ? `<button class=btn onclick=pzRdy(${x})>${pk.rd[x] ? 'Unready' : 'Ready'}</button><button class="btn r" onclick=pzLeave(${x})>Leave</button>` : ''}</div>`).join('') +
+      `<div class=pzn>At least 2 players must be ready. The game starts 5 seconds after everyone is ready.</div>` +
+      (sps.length ? `<div class=pzn>Spectators: ${sps.map(x => pzNm(x)).join(', ')}</div>` : '') + (!ROOM || ME === pk.owner ? `<button class="btn g" onclick=pzCancel()>Cancel match</button>` : '');
+  }
+  const e = pk.eng, v = Poker.view(e, k), tot = v.players.reduce((s, p) => s + p.total, 0), nm = id => pzNm(id);
+  const lg = sp ? null : Poker.legal(e, k), D = c => (lg && c) ? '' : 'disabled';
+  let h = `<div class=pzbd>${[0, 1, 2, 3, 4].map(i => v.board[i] != null ? pzCard(v.board[i], 'lg') : '<i class="pzc lg ph"></i>').join('')}</div>`;
+  h += `<div class=pzpot>Pot: <b>${F(tot)}</b>${v.pots.pots.map((p, i) => `<div class=pzn>${i ? 'Side pot ' + i : 'Main pot'}: ${F(p.amount)} · ${p.eligible.map(nm).join(', ')}</div>`).join('')}</div>`;
+  h += v.players.map(p => `<div class="pzp${v.toAct === p.id ? ' on' : ''}"><span>${nm(p.id)}${v.button === p.id ? ' <em>D</em>' : ''}</span><span>${F(p.stack)}</span><span>bet ${F(p.round)}</span><b class=no>${p.folded ? 'FOLDED' : p.allIn ? 'ALL-IN' : ''}</b><span>${p.cards ? p.cards.map(c => pzCard(c, 'sm')).join('') : p.folded ? '' : pzCard(null, 'sm') + pzCard(null, 'sm')}</span></div>`).join('');
+  if (pk.ph == 'end') {
+    const r = e.result;
+    h += `<div class=pzr><b>Result</b>` + r.pots.map((p, i) => `<div>${i ? 'Side pot ' + i : 'Main pot'} ${F(p.amount)} → ${p.winners.map(w => nm(w) + ' +' + F(p.payouts[w]) + (r.hands[w] ? ' (' + r.hands[w].name + ')' : '')).join(', ')}</div>`).join('') +
+      Object.keys(r.uncalled).map(x => `<div>Uncalled bet returned to ${nm(x)}: ${F(r.uncalled[x])}</div>`).join('') + `<div>Casino commission (10%, rounded down): ${F(r.commission)} → ${nm(r.owner)}</div><button class=btn onclick=pzClose()>Close</button></div>`;
+    return h;
+  }
+  const w = v.toAct;
+  h += `<div class=pzturn>${w == null ? '' : (w === k ? '👉 Your turn' : nm(w) + "'s turn")} · <span id=pzdl></span></div>`;
+  if (!sp) {
+    h += `<div class=pzmine>${v.players.find(p => p.id === k).cards.map(c => pzCard(c, 'lg')).join('')}</div>`;
+    h += `<div class=pza><input id=pzamt type=number min=1 step=1 inputmode=numeric ${lg ? '' : 'disabled'} placeholder="${lg && lg.bet ? 'Bet ' + lg.bet.min + '–' + lg.bet.max : lg && lg.raise ? 'Raise to ' + lg.raise.min + '–' + lg.raise.max : 'Amount'}">` +
+      `<button class=btn ${D(lg && lg.check)} onclick="pzDo2('check')">Check</button><button class=btn ${D(lg && lg.call)} onclick="pzDo2('call')">Call${lg && lg.call ? ' ' + F(lg.call) : ''}</button>` +
+      `<button class=btn ${D(lg && lg.bet)} onclick="pzDo2('bet')">Bet</button><button class=btn ${D(lg && lg.raise)} onclick="pzDo2('raise')">Raise</button>` +
+      `<button class="btn r" ${D(lg)} onclick="pzDo2('fold')">Fold</button><button class=btn ${D(lg && (lg.bet || lg.raise || (lg.call && lg.allin <= v.currentBet)))} onclick="pzDo2('allin')">All-in${lg ? ' ' + F(lg.allin) : ''}</button></div><div class=pzn>Raise amount = your total bet for this round.</div><div id=pzer class=pzer></div>`;
+  } else h += `<div class=pzn>You are watching as a spectator.</div>`;
+  return h;
+}
+function pzUI() {
+  if (!G || !G.ps) return;
+  const pk = G.pk, v = viewer();
+  if (!pk) PKV = false;
+  if (pzLock()) PKV = true;
+  if (pk && !PZS[pk.id] && (pk.ph == 'lobby' || pk.ph == 'play')) { PZS[pk.id] = 1; if (!ROOM || pk.inv[ME] == 'acc' || ME === pk.owner) PKV = true }
+  // banner + Betting button under the players box
+  const old0 = $('#pzbn'); if (old0) old0.remove();
+  const pl = $('#p .pl'), bx = pl && pl.closest('.box');
+  if (bx) {
+    let h = '';
+    if (G.own[pzCi()] === v && v >= 0 && G.win == null) h += `<button class=btn onclick=pzMenu()>🎰 Betting</button>`;
+    if (pk) {
+      const t = { inv: 'Poker invitations pending…', lobby: 'Poker lobby is open', play: 'Poker hand in progress', end: 'Poker hand finished' }[pk.ph], ply = pk.inv[v] == 'acc';
+      h += `<div class=pzn>🎰 ${t}</div>`;
+      if ((pk.ph == 'lobby' || pk.ph == 'play' || pk.ph == 'end') && !PKV) h += `<button class="btn g" onclick=pzShow()>${ply ? 'Open table' : 'Watch'}</button>`;
+      if ((pk.ph == 'inv' || pk.ph == 'lobby') && (!ROOM || ME === pk.owner)) h += `<button class="btn r" onclick=pzCancel()>Cancel match</button>`;
+    }
+    if (h) bx.insertAdjacentHTML('afterend', `<div class=box id=pzbn>${h}</div>`);
+  }
+  pzMR();
+  // invitation
+  let iv = $('#pzi'); if (!iv) { iv = document.createElement('div'); iv.id = 'pzi'; document.body.appendChild(iv) }
+  const pend = pk && pk.ph == 'inv' ? Object.keys(pk.inv).filter(k => pk.inv[k] == 'pend').map(Number) : [], who = ROOM ? (pend.includes(ME) ? ME : -1) : (pend.length ? pend[0] : -1);
+  iv.hidden = who < 0; if (who >= 0) iv.innerHTML = `<div class=pzb><b>🎰 Poker invitation</b><div>${ROOM?'':'<b>'+pzNm(who)+'</b>, '}${pzNm(pk.owner)} has invited you to a poker match at the Casino.</div><button class=btn onclick=pzAns(${who},true)>Accept</button><button class="btn r" onclick=pzAns(${who},false)>Decline</button></div>`;
+  // table overlay
+  let o = $('#pzo'); if (!o) { o = document.createElement('div'); o.id = 'pzo'; document.body.appendChild(o) }
+  const show = !!pk && PKV && (pk.ph == 'lobby' || pk.ph == 'play' || pk.ph == 'end');
+  o.hidden = !show; if (!show) return;
+  const a = $('#pzamt'), keep = a ? { v: a.value, f: document.activeElement === a } : null;
+  o.innerHTML = `<div class=pzcd id=pzcd></div><div class=pzw>${pzGuide()}<div class=pzt><div class=pzh><b>🎰 ${pzNm(pk.owner)}'s Casino · Poker</b>${pzLock() ? '' : '<button class="btn g" onclick=pzHide()>✕ Hide</button>'}</div>${pzBody()}</div></div>`;
+  const b = $('#pzamt'); if (b && keep) { b.value = keep.v; if (keep.f) b.focus() }
+}
+{ // style
+  const st = document.createElement('style');
+  st.textContent = `#pzo{position:fixed;inset:0;z-index:60;background:#0f3d2e;color:#fff;overflow:auto;direction:ltr;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}#pzo[hidden],#pzm[hidden],#pzi[hidden]{display:none}
+.pzcd{position:sticky;top:0;z-index:2;text-align:center;font-weight:800;font-size:20px;background:#facc15;color:#111;min-height:0}.pzcd:empty{display:none}.pzcd{padding:6px}
+.pzw{display:flex;gap:8px;padding:8px;max-width:1000px;margin:auto}.pzg{width:150px;flex:none;background:#0006;border-radius:12px;padding:6px;font-size:11px}.pzgs{opacity:.7;margin-bottom:4px}.pzgh{margin:5px 0}.pzgh small{display:block;opacity:.8}
+.pzt{flex:1;min-width:0}.pzh{display:flex;justify-content:space-between;align-items:center}
+.pzc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:34px;height:48px;border-radius:5px;background:#fff;color:#111;font-style:normal;font-size:13px;margin:1px;border:1px solid #0004;line-height:1}.pzc.r{color:#d11}.pzc.back{background:repeating-linear-gradient(45deg,#2563eb,#2563eb 4px,#1d4ed8 4px,#1d4ed8 8px)}.pzc.ph{background:#0004;border:1px dashed #fff5}
+.pzc.sm{width:20px;height:28px;font-size:9px}.pzc.lg{width:48px;height:68px;font-size:18px}.pzbd,.pzmine{text-align:center;margin:8px 0}.pzpot{text-align:center;font-size:18px}
+.pzp{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0004;border-radius:10px;padding:6px 8px;margin:4px 0}.pzp.on{outline:3px solid #facc15;background:#facc1533}.pzp em{background:#facc15;color:#111;border-radius:50%;padding:0 5px;font-style:normal;font-size:11px}
+.pzp .ok{color:#4ade80}.pzp .no{color:#fca5a5}.pzn{font-size:12px;opacity:.85;margin:4px 0}.pzturn{text-align:center;font-weight:700;margin:6px 0}.pza{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.pza input{padding:8px;width:120px;border-radius:8px;border:0;direction:ltr}.pzer{color:#fecaca;font-weight:700;text-align:center;min-height:1.2em}.pzr{background:#0005;border-radius:10px;padding:8px;margin-top:8px}
+#pzm,#pzi{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:70;direction:ltr}.pzb{background:var(--card);color:var(--fg);border-radius:16px;padding:16px;min-width:240px;max-width:90vw;text-align:center}.pzb .btn{display:block;width:100%;margin:6px 0 0}.pzs{padding:10px;margin:6px 0;border-radius:10px;background:#9ca3af55;cursor:pointer}.pzs.on{background:var(--ac);color:#fff}
+@media(max-width:640px){.pzg{width:96px;font-size:9px}.pzc.sm{width:15px;height:22px;font-size:7px}.pzc{width:28px;height:40px;font-size:11px}.pzc.lg{width:38px;height:54px}.pzw{padding:4px;gap:4px}}`;
+  document.head.appendChild(st);
+}
+// hooks
+{ const d2 = window.draw; window.draw = function () { const r = d2.apply(this, arguments); pzUI(); return r };
+  const nx = window.next; window.next = function () { const c = G.cur, r = nx.apply(this, arguments); if (G.cur !== c) { G.tn = (G.tn || 0) + 1; if (G.pk && G.pk.ph == 'end') G.pk = null } return r }; }
+setInterval(() => {
+  const pk = G && G.pk; if (!pk) return; const now = Date.now(), c = $('#pzcd');
+  if (pk.ph == 'lobby') {
+    if (pk.cd) { if (c) c.textContent = 'Game starts in ' + Math.max(0, Math.ceil((pk.cd - now) / 1000)) + '…'; if (window.IS_AUTH() && now >= pk.cd) pzStart() } else if (c) c.textContent = '';
+  } else if (pk.ph == 'play' && pk.eng && !pk.eng.done) {
+    const d = $('#pzdl'); if (d) d.textContent = Math.max(0, Math.ceil((pk.dl - now) / 1000)) + 's';
+    if (window.IS_AUTH() && ROOM && now >= pk.dl) pzTimeout();
+  }
+}, 250);
+</script><script>
+/* ===== Serverless P2P transport (WebRTC). Host = authoritative room document; guests connect with copy/paste codes. ===== */
+(function(){
+const E=s=>document.querySelector(s),rid=()=>Math.random().toString(36).slice(2,8);
+try{UID=sessionStorage.getItem('pid');if(!UID){UID=rid()+rid();sessionStorage.setItem('pid',UID)}}catch(e){UID=rid()+rid()}
+DB={};
+const N={peers:{},D:null,host:false,cb:null,up:null,pend:null,reply:'',tmp:{},open:false,seen:{},conn:{},last:0,rm:null};
+const ICE={iceServers:[{urls:'stun:stun.l.google.com:19302'}]};
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))),dec=s=>JSON.parse(decodeURIComponent(escape(atob(s.replace(/\s/g,'')))));
+/* compact connection codes: keep only ICE credentials, DTLS fingerprint and candidates (about 10x shorter than the full SDP) */
+function unpack(code){return JSON.parse(decodeURIComponent(escape(atob(code.replace(/\s/g,'')))))}
+const snap=()=>N.cb&&N.cb({data:()=>N.D});
+const dm=(t,s)=>{for(const k in s){const v=s[k];if(v&&typeof v=='object'&&!Array.isArray(v)&&t[k]&&typeof t[k]=='object')dm(t[k],v);else t[k]=v}};
+function redact(st,me){if(typeof st!='string'||!st.includes('"eng"'))return st;let g;try{g=JSON.parse(st)}catch(e){return st}const e=g.pk&&g.pk.eng;if(!e)return st;delete e.deck;const sd=e.done&&e.result&&e.result.showdown;e.players.forEach(p=>{if(!(p.id===me||(sd&&!p.folded)))p.cards=[]});return JSON.stringify(g)}
+function pdoc(id){const D=N.D,seats={},ks=Object.keys(D.seats||{}).sort((a,b)=>D.seats[a].t-D.seats[b].t);let me=-1;
+ ks.forEach((k,i)=>{const x=D.seats[k];if(x.id===id){me=i;seats[k]=x}else seats['p'+i]=Object.assign({},x,{id:'x'+i})});
+ Object.keys(seats).forEach(k=>{seats[k]=Object.assign({},seats[k],{name:String(seats[k].name).replace(/[<>&"'`\\]/g,'')})});
+ return{host:'h',seats,st:D.st?redact(D.st,me):D.st,v:D.v,by:'h',on:connMap()}}
+const seatKeys=()=>Object.keys((N.D&&N.D.seats)||{}).sort((a,b)=>N.D.seats[a].t-N.D.seats[b].t);
+const connMap=()=>{const o={};seatKeys().forEach((k,i)=>{const x=N.D.seats[k];o[i]=x.id===UID||!!N.peers[x.id]});return o};
+window.connOn=()=>N.host?connMap():N.conn;
+window.evBc=o=>{if(!N.host)return;const m=JSON.stringify(o);for(const id in N.peers)try{N.peers[id].send(m)}catch(e){}};
+const sendConn=()=>{window.evBc({t:'c',on:connMap()});if(window.markConn)window.markConn()};
+const bc=()=>{for(const id in N.peers)try{N.peers[id].send(JSON.stringify({t:'d',d:pdoc(id)}))}catch(e){}};
+/* game already started: a new tab/device may take over the seat of an OFFLINE player with the same name (case-insensitive) */
+function reclaim(D,nm,from){const cur=D.seats||{};if(Object.values(cur).some(x=>x.id===from))return '';
+ const nk=s=>String(s).normalize('NFC').toLowerCase(),ks=Object.keys(cur).filter(k=>nk(cur[k].name)===nk(nm));
+ if(!ks.length)return 'The game has already started and has no player named "'+nm+'"';
+ const k=ks.find(k=>cur[k].id!==UID&&!N.peers[cur[k].id]);
+ if(!k)return 'The player "'+nm+'" is still connected. Wait a few seconds and try again';
+ cur[k]=Object.assign({},cur[k],{id:from});D.seats=cur;D.v=Date.now();bc();snap();sendConn();toast(cur[k].name+' rejoined');return ''}
+function apply(p,from){p=JSON.parse(JSON.stringify(p));
+ if(from===UID){dm(N.D,p);bc();snap();return}
+ /* guests may only take a seat; all game state is written by the host alone */
+ const D=N.D;if(!p.seats)return '';const k0=Object.keys(p.seats)[0],v=p.seats[k0];
+ if(!v||v.id!==from||typeof v.name!='string')return '';
+ const nm=v.name.replace(/[<>&"'`\\]/g,'').trim().slice(0,14);if(!nm)return 'Invalid name';
+ if(D.st)return reclaim(D,nm,from);
+ const cur=D.seats||{};if(Object.values(cur).some(x=>x.id===from))return '';if(Object.keys(cur).length>=MAXP)return 'The room is full';
+ if(typeof PCOL=='undefined'||!PCOL.includes(v.c)||Object.values(cur).some(x=>x.c===v.c))return 'That color was just taken';
+ cur['s'+from.replace(/\W/g,'_')]={id:from,name:nm,t:Date.now(),c:v.c};D.seats=cur;bc();snap();return ''}
+const ref={get:async()=>({exists:true,data:()=>N.D}),set:async d=>{N.D=d;snap()},
+ update:async p=>{if(N.host){apply(p,UID);if(p.st)try{if(/"win":\d/.test(p.st))localStorage.removeItem('hendopoly_save');else localStorage.setItem('hendopoly_save',JSON.stringify(N.D))}catch(e){}}else if(N.up&&N.up.readyState=='open'){if(p.seats)N.up.send(JSON.stringify({t:'u',p:{seats:p.seats}}))}else{toast('Not connected to the host');throw new Error('offline')}},
+ onSnapshot:cb=>{N.cb=cb;snap();return()=>{N.cb=null}}};
+const ice=pc=>new Promise(r=>{if(pc.iceGatheringState=='complete')return r();pc.onicegatheringstatechange=()=>pc.iceGatheringState=='complete'&&r();setTimeout(r,5000)});
+const sn=id=>{const s=Object.values((N.D&&N.D.seats)||{}).find(x=>x.id===id);return s?s.name:'A player'};
+function hookHost(ch){let id=null,q=[];
+ ch.onmessage=e=>{let m;if(typeof e.data!='string'||e.data.length>60000)return;const nw=Date.now();q=q.filter(t=>nw-t<2000);if(q.push(nw)>40)return;try{m=JSON.parse(e.data)}catch(_){return}
+  if(id)N.seen[id]=Date.now();if(m.t=='p'){try{ch.send('{"t":"q"}')}catch(_){}return}
+  if(m.t=='hi'&&typeof m.id=='string'&&m.id.length>3&&m.id.length<40&&m.id!==UID&&!id){id=m.id;N.seen[id]=Date.now();if(N.peers[id]&&N.peers[id]!==ch)try{N.peers[id].close()}catch(_){}N.peers[id]=ch;ch.send(JSON.stringify({t:'d',d:pdoc(id)}));toast(sn(id)+' connected');ntR();sendConn()}
+  else if(m.t=='u'&&id&&m.p&&typeof m.p=='object'){const er=apply(m.p,id);if(er)try{ch.send(JSON.stringify({t:'r',toast:er}))}catch(_){}}else if(m.t=='a'&&id&&window.doAct)window.doAct(id,m)};
+ ch.onclose=()=>{if(id&&N.peers[id]===ch){delete N.peers[id];toast(sn(id)+' disconnected');ntR();sendConn()}}}
+setInterval(()=>{if(!N.host)return;const nw=Date.now();for(const id in N.peers)if(nw-(N.seen[id]||0)>9000){const ch=N.peers[id];delete N.peers[id];try{ch.close()}catch(e){}toast(sn(id)+' disconnected (no response)');ntR();sendConn()}},2000);
+const ldSave=()=>{try{const d=JSON.parse(localStorage.getItem('hendopoly_save')||'null');return d&&d.st&&d.host&&d.seats?d:null}catch(e){return null}};
+window.svH=()=>{const d=ldSave();if(!d)return '';const n=Object.values(d.seats).sort((a,b)=>a.t-b.t).map(x=>x.name).join(', ');
+ return `<div style="margin-top:10px;border-top:1px solid #ffffff22;padding-top:8px"><b>Saved game</b><div class=log>${n.replace(/</g,'&lt;')} · ${new Date(d.v).toLocaleString('en-US')}</div><button class=btn onclick=resumeGo()>▶ Resume saved game</button><button class="btn r" onclick=dropSave()>Delete save</button></div>`};
+window.dropSave=function(){try{localStorage.removeItem('hendopoly_save')}catch(e){}menu()};
+window.resumeGo=function(){const d=ldSave();if(!d){toast('No saved game');return}
+ try{const g=JSON.parse(d.st);if(g.pk){g.pk.dl=Date.now()+120000;if(g.pk.ph=='lobby'){g.pk.cd=null;g.pk.rd={}}}g.busy=false;g.mvg=false;g.au=g.au||null;d.st=JSON.stringify(g)}catch(e){}
+ UID=d.host;try{sessionStorage.setItem('pid',UID)}catch(e){}
+ N.host=true;N.D=d;N.D.bids=N.D.bids||{};N.D.v=Date.now();NAME=NAME||'Host';ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);toast('Game restored. Invite each player again; they must join with the same name as before.')};
+const st0=window.start;window.start=function(n){if(ROOM&&!N.host){toast('Only the host can start a new game');return}if(ROOM&&N.host&&ME<0){toast('Take a seat first');return}return st0.apply(this,arguments)};
+setInterval(()=>{if(N.host||!ROOM||!N.up)return;if(N.up.readyState=='open'){try{N.up.send('{"t":"p"}')}catch(e){}if(N.last&&Date.now()-N.last>9000){const u=N.up;try{u.close()}catch(e){}toast('Connection to the host was lost')}}},2000);
+window.rmPl=function(i){if(!N.host||!N.D)return;if(N.rm!==i){N.rm=i;ntR();setTimeout(()=>{if(N.rm===i){N.rm=null;ntR()}},4000);return}N.rm=null;
+ const k=seatKeys()[i],x=k&&N.D.seats[k];if(!x||x.id===UID)return;
+ if(N.D.st){if(typeof G=='undefined'||!G||!G.ps||!G.ps[i]||G.ps[i].out){ntR();return}if(G.busy){toast('Wait for the current move to finish');ntR();return}L(G.ps[i].n+' was removed by the host');const me0=ME;ME=i;try{bankrupt(i)}finally{ME=me0}draw()}
+ else delete N.D.seats[k];
+ const ch=N.peers[x.id];if(ch){delete N.peers[x.id];try{ch.close()}catch(e){}}
+ bc();sendConn();snap();ntR()};
+window.kickPeer=function(id){const ch=N.peers[id];if(ch){delete N.peers[id];try{ch.close()}catch(e){}}sendConn();ntR()};
+window.hostGo=function(){if(!NAME.trim()){toast('Enter your name');return}
+ N.host=true;N.D={host:UID,seats:{},st:null,v:Date.now(),by:UID,bids:{}};ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);pick()};
+window.ntInvite=async function(){const pc=new RTCPeerConnection(ICE),ch=pc.createDataChannel('g');N.pend={pc,code:''};hookHost(ch);ntR();
+ await pc.setLocalDescription(await pc.createOffer());await ice(pc);N.pend.code=enc(pc.localDescription);ntR()};
+window.ntAccept=async function(){const v=(E('#nta')||{}).value;try{await N.pend.pc.setRemoteDescription(unpack(v));N.pend=null;N.tmp={};toast('Connecting...');ntR()}catch(e){toast('Invalid reply code')}};
+window.ntReply=async function(){const c=(E('#ntc')||{}).value||'';if(!NAME.trim()){toast('Enter your name first');return}
+ let off;try{off=unpack(c)}catch(e){toast('Invalid host code');return}
+ const pc=new RTCPeerConnection(ICE);N.reply='';
+ pc.ondatachannel=e=>{const ch=e.channel;N.up=ch;N.last=Date.now();ch.onopen=()=>{N.last=Date.now();ch.send(JSON.stringify({t:'hi',id:UID}))};
+  ch.onmessage=m=>{let x;N.last=Date.now();try{x=JSON.parse(m.data)}catch(_){return}if(x.t=='q')return;if(x.t=='m'||x.t=='rs'||x.t=='dc'||x.t=='c'){if(window.onEv)window.onEv(x);return}if(x.t=='r'){if(window.onRpcReply)window.onRpcReply(x);return}if(x.t!='d')return;N.D=x.d;N.conn=x.d.on||{};
+   if(!ROOM){ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);N.open=false;ntR();if(ME<0){if(N.D.st)window.reclaimSeat();else pick()}}else{snap();if(ME<0&&N.D&&N.D.st)window.reclaimSeat()}};
+  ch.onclose=()=>{if(N.up===ch)toast('Connection to the host was lost')}};
+ await pc.setRemoteDescription(off);await pc.setLocalDescription(await pc.createAnswer());await ice(pc);N.reply=enc(pc.localDescription);ntR()};
+window.reclaimSeat=function(){const nm=String(NAME).replace(/[<>&"'`\\]/g,'').trim().slice(0,14);if(!nm){toast('Enter your name');return}if(N.up&&N.up.readyState=='open')N.up.send(JSON.stringify({t:'u',p:{seats:{r:{id:UID,name:nm}}}}));else toast('Not connected to the host')};
+window.ntOpen=function(){N.open=true;ntR()};window.ntClose=function(){N.open=false;ntR()};
+window.ntCopy=id=>{const e=E(id);if(!e)return;e.select();try{navigator.clipboard.writeText(e.value)}catch(_){document.execCommand('copy')}toast('Copied')};
+function ntR(){let m=E('#nt');if(!m){m=document.createElement('div');m.id='nt';m.style.cssText='position:fixed;inset:0;z-index:400;background:#040b12cc;display:flex;align-items:center;justify-content:center;padding:12px;direction:ltr';document.body.appendChild(m)}
+ if(!N.open){m.hidden=true;m.style.display='none';return}m.hidden=false;m.style.display='flex';
+ ['#nta','#ntc'].forEach(k=>{const e=E(k);if(e)N.tmp[k]=e.value});
+ const ta=(id,v,ro,ph)=>`<textarea id=${id.slice(1)} ${ro?'readonly':''} placeholder="${ph||''}" style="width:100%;box-sizing:border-box;height:78px;margin:6px 0;border-radius:10px;border:1px solid #ffffff33;background:#ffffff12;color:inherit;font:11px monospace;padding:6px">${v||''}</textarea>`;
+ let h;
+ if(N.host){const on=connMap(),sk=seatKeys(),seated=sk.map(k=>N.D.seats[k].id),
+   rows=sk.map((k,i)=>{const x=N.D.seats[k],me=x.id===UID,out=N.D.st&&typeof G!='undefined'&&G&&G.ps&&G.ps[i]&&G.ps[i].out;return `<div class=mr>${on[i]?'🟢':'🔴'} <b>${x.name}${me?' (you)':''}${out?' (removed)':''}</b>${me||out?'':`<button onclick="rmPl(${i})">${N.rm===i?'Tap again to confirm':'Remove'}</button>`}</div>`}),
+   extra=Object.keys(N.peers).filter(id=>!seated.includes(id)).map(id=>`<div class=mr>🟢 <b>Connected (no seat yet)</b><button onclick="kickPeer('${id.replace(/[^\w]/g,'')}')">Kick</button></div>`),
+   ps=rows.concat(extra).join('')||'<div class=log>No players connected yet</div>';
+  h=`<h3>Invite players</h3><div class=log>1) Create a code and send it to your friend. 2) Paste their reply code below and press Connect. Repeat for each player.</div>`+
+  (N.pend?(N.pend.code?`<b>Your code (send to friend)</b>${ta('#nto',N.pend.code,1)}<button class="btn g" onclick="ntCopy('#nto')">Copy</button><br><b>Friend's reply code</b>${ta('#nta',N.tmp['#nta'],0,'Paste reply code here')}<button class=btn onclick=ntAccept()>Connect</button>`:'<div class=log>Creating code...</div>'):'<button class=btn onclick=ntInvite()>➕ New invite code</button>')+`<div style="margin-top:10px">${ps}</div>`;
+ }else{h=`<h3>Join a game</h3>`+(N.reply?`<b>Your reply code (send to the host)</b>${ta('#nto',N.reply,1)}<button class="btn g" onclick="ntCopy('#nto')">Copy</button><div class=log>Waiting for the host to connect you...</div>`:`<div class=log>Paste the code you got from the host.</div>${ta('#ntc',N.tmp['#ntc'],0,'Paste host code here')}<button class=btn onclick=ntReply()>Create reply code</button>`)}
+ m.innerHTML=`<div class=tc style="max-width:460px">${h}<div style="text-align:center;margin-top:8px"><button class="btn g" onclick=ntClose()>Close</button></div></div>`}
+const m0=window.menu;window.menu=function(){if(ROOM)return m0.apply(this,arguments);$('#tl').innerHTML='';lobbyBoard();
+ $('#p').innerHTML=`<div class=box><b>Online game (peer-to-peer)</b><div class=log>No server: one player hosts, the others connect directly to the host.</div><input id=nm value="${NAME}" placeholder="Your name" oninput="NAME=this.value" style="width:100%;box-sizing:border-box;margin:6px 0;padding:8px"><button class=btn onclick=hostGo()>Host a new game</button><button class="btn g" onclick="NAME.trim()?(N_.open=1,ntRn()):toast('Enter your name')">Join a game</button>${svH()}</div>`};
+window.N_=N;window.IS_AUTH=()=>!ROOM||N.host;window.ntRn=ntR;
+const nb=document.createElement('button');nb.className='btn';nb.style.cssText='position:fixed;left:10px;bottom:10px;z-index:90;margin:0;display:none';document.body.appendChild(nb);
+nb.onclick=()=>{if(!N.host){N.reply='';N.tmp={}}N.open=true;ntR()};
+setInterval(()=>{const lost=!N.host&&ROOM&&!(N.up&&N.up.readyState=='open');
+ nb.style.display=ROOM&&(N.host||lost)?'block':'none';nb.textContent=N.host?'🔗 Invite / players ('+Object.keys(N.peers).length+')':'🔗 Reconnect';},1000);
+draw();
+})();
+</script><script>
+/* ===== Casino: Coin flip (2 players, owner may take part; owner keeps 10% of the pot) ===== */
+let CNH=null;const CN_TOSS=4000,cnRnd=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]&1};
+const cnUsed=()=>G.cnTn===(G.tn||0)?(G.cnN||0):0,cnCan=()=>pzCan()||(cnUsed()>=3?'You can create at most 3 coin flips per turn':'');
+const pzTn=()=>G.pkTn!=null&&G.pkTn===(G.tn||0)?'You can create only one poker match per turn':'';
+const CNE=[...Array(9)].map((_,i)=>`<i class=es style="transform:translateZ(${i-4}px)"></i>`).join('');
+const cnAmt=()=>Math.floor(+(PKM&&PKM.amt)||0);
+function cnAmtUI(){return `<b>Coin flip</b><div class=log>Bet amount (each of the 2 players pays it)</div><input type=number min=1 step=1 inputmode=numeric value="${PKM.amt||''}" oninput="PKM.amt=this.value" style="width:100%;box-sizing:border-box;padding:8px;margin:6px 0;border-radius:8px;border:0"><button class=btn onclick=cnAmtGo()>Next</button><button class="btn g" onclick=pzM(-1)>Close</button>`}
+function cnSelUI(){const a=cnAmt();return `<b>Coin flip · bet ${F(a)}</b><div class=log>Select 2 players (you may be one of them). Both need at least ${F(a)}.</div>`+G.ps.map((q,k)=>{if(q.out)return '';const ok=q.m>=a;return `<div class="pzs${PKM.sel.includes(k)?' on':''}" ${ok?`onclick=cnT(${k})`:'style="opacity:.4"'}>${pzE(q.n)} · ${F(q.m)}${ok?'':' (not enough cash)'}</div>`}).join('')+`<button class=btn ${PKM.sel.length!=2?'disabled':''} onclick=cnSend()>Send invitations</button><button class="btn g" onclick=pzM(10)>Back</button>`}
+function cnAmtGo(){const a=cnAmt();if(!(a>=1)){toast('Enter a whole amount of at least $1');return}PKM.amt=a;PKM.sel=[];pzM(11)}
+function cnT(k){const i=PKM.sel.indexOf(k);if(i>=0)PKM.sel.splice(i,1);else if(PKM.sel.length>=2){toast('Select exactly 2 players');return}else PKM.sel.push(k);pzMR()}
+function cnSend(){const e=cnCan();if(e){toast(e);PKM=null;pzMR();return}const a=cnAmt();if(PKM.sel.length!=2)return;
+ const bad=PKM.sel.find(k=>G.ps[k].m<a);if(bad!=null){toast(G.ps[bad].n+' does not have '+F(a));return}cnCreate(a)}
+function cnCreate(amt){const e=cnCan();if(e){toast(e);PKM=null;pzMR();return}amt=Math.floor(+amt);const sel=(PKM&&PKM.sel)||[];
+ if(!(amt>=1)||sel.length!=2||sel[0]===sel[1]){toast('Invalid bet');return}
+ const bad=sel.find(k=>!G.ps[k]||G.ps[k].out||G.ps[k].m<amt);if(bad!=null){toast('Every selected player needs at least '+F(amt));return}
+ const v=viewer(),inv={};sel.forEach(k=>inv[k]=k===v?'acc':'pend');if(G.cnTn!==(G.tn||0)){G.cnTn=G.tn||0;G.cnN=0}G.cnN++;
+ G.cn={id:Date.now(),owner:v,amt,ph:'inv',inv,ids:sel.slice(),side:null,t0:0,res:null};
+ L(''+G.ps[v].n+' invited '+G.ps[sel[0]].n+' and '+G.ps[sel[1]].n+' to a coin flip bet of '+F(amt));PKM=null;cnChk();draw()}
+function cnChk(){const cn=G.cn;if(!cn||cn.ph!='inv')return;const vs=Object.values(cn.inv);
+ if(vs.includes('dec')){L('Coin flip cancelled: an invitation was declined');G.cn=null;return}
+ if(vs.includes('pend'))return;
+ const bad=cn.ids.find(k=>!G.ps[k]||G.ps[k].out||G.ps[k].m<cn.amt);
+ if(bad!=null){L('Coin flip cancelled: '+G.ps[bad].n+' no longer has '+F(cn.amt));G.cn=null;return}
+ cn.ids.forEach(k=>G.ps[k].m-=cn.amt);const h=cnRnd();cn.side={[cn.ids[0]]:h?'H':'T',[cn.ids[1]]:h?'T':'H'};cn.ph='toss';cn.t0=Date.now();
+ L('Coin flip for '+F(cn.amt)+' each: '+G.ps[cn.ids[0]].n+' = '+(h?'Heads':'Tails')+', '+G.ps[cn.ids[1]].n+' = '+(h?'Tails':'Heads'))}
+function cnAns(k,a){const cn=G.cn;if(!cn||cn.ph!='inv'||cn.inv[k]!='pend'||!pzCtl(k))return;
+ if(a&&G.ps[k].m<cn.amt){toast('You need at least '+F(cn.amt));return}cn.inv[k]=a?'acc':'dec';cnChk();draw()}
+function cnCancel(){const cn=G.cn;if(!cn||cn.ph!='inv'||(ROOM&&ME!==cn.owner))return;L('Coin flip cancelled by the Casino owner');G.cn=null;draw()}
+function cnResolve(){const cn=G.cn;if(!cn||cn.ph!='toss')return;const f=cnRnd()?'H':'T',w=cn.ids.find(k=>cn.side[k]==f),pot=cn.amt*2,com=Math.floor(pot/10),O=G.ps[cn.owner];
+ const W=G.ps[w];if(W&&!W.out)W.m+=pot-com;else if(O)O.m+=pot-com;if(O&&!O.out)O.m+=com;
+ cn.res={w,face:f,pot,com};cn.ph='end';payDebts();
+ L(''+(f=='H'?'Heads':'Tails')+'! '+G.ps[w].n+' won '+F(pot-com)+' · Casino commission '+F(com));draw()}
+function cnClose(){const cn=G.cn;if(cn)CNH=cn.id;if(cn&&cn.ph=='end'&&(!ROOM||ME===cn.owner))G.cn=null;draw()}
+function cnUI(){if(!G||!G.ps)return;const cn=G.cn,v=viewer();
+ const pl=$('#p .pl'),bx=($('#pzbn'))||(pl&&pl.closest('.box'));
+ if(cn&&bx){bx.insertAdjacentHTML('afterend',`<div class=box id=cnbn><div class=pzn>Coin flip · ${F(cn.amt)} · ${{inv:'invitations pending…',toss:'tossing…',end:'finished'}[cn.ph]}</div>${cn.ph=='inv'&&(!ROOM||ME===cn.owner)?'<button class="btn r" onclick=cnCancel()>Cancel match</button>':''}</div>`)}
+ let iv=$('#cni');if(!iv){iv=document.createElement('div');iv.id='cni';document.body.appendChild(iv)}
+ const pend=cn&&cn.ph=='inv'?cn.ids.filter(k=>cn.inv[k]=='pend'):[],who=ROOM?(pend.includes(ME)?ME:-1):(pend.length?pend[0]:-1);
+ iv.hidden=who<0;if(who>=0){const sig='i'+cn.id+who+G.ps[who].m;if(iv.dataset.s!==sig){iv.dataset.s=sig;const ok=G.ps[who].m>=cn.amt,opp=cn.ids.find(k=>k!==who);
+  iv.innerHTML=`<div class=pzb><b>Coin flip invitation</b><div>${ROOM?'':'<b>'+pzNm(who)+'</b>, '}${pzNm(cn.owner)} has invited you to a coin flip bet at the Casino.</div><div style="font-size:18px;margin:10px 0">You are betting against <b>${pzNm(opp)}</b>${opp===cn.owner?' (the Casino owner)':''}</div><div style="margin:8px 0">Bet: <b>${F(cn.amt)}</b> each · winner takes the pot minus 10% Casino commission</div>${ok?'':'<div class=log>You do not have enough cash</div>'}<button class=btn ${ok?'':'disabled'} onclick=cnAns(${who},true)>Accept</button><button class="btn r" onclick=cnAns(${who},false)>Decline</button></div>`}}
+ let o=$('#cno');if(!o){o=document.createElement('div');o.id='cno';document.body.appendChild(o)}
+ const show=!!cn&&(cn.ph=='toss'||cn.ph=='end')&&(!ROOM||(ME>=0&&(ME===cn.owner||cn.ids.includes(ME))))&&CNH!==cn.id;
+ o.hidden=!show;if(!show)return;const sig='o'+cn.id+cn.ph+ME;if(o.dataset.s===sig)return;o.dataset.s=sig;
+ const [a,b]=cn.ids,sd=k=>cn.side[k]=='H'?'Heads':'Tails',r=cn.res;
+ o.innerHTML=`<div class=pzb style="min-width:280px"><b>${pzNm(cn.owner)}'s Casino · Coin flip</b><div class=cnl><span>${pzNm(a)} <b>${sd(a)}</b></span> <span>vs</span> <span>${pzNm(b)} <b>${sd(b)}</b></span></div><div class=cnp><div class="cnc ${r?'land'+r.face:'spin'}">${CNE}<div class="cf"><svg viewBox="0 0 100 100"><g class=emb><text x=50 y=21 text-anchor=middle font-size=10 font-weight=800 letter-spacing=2>HEADS</text><circle cx=50 cy=44 r=15 /><path d="M22 84Q26 62 50 60Q74 62 78 84Z"/><path d="M40 36q3-9 14-8" fill=none stroke="#e8c04a" stroke-width=1.4 /><g><circle cx=18 cy=50 r=2.2 /><circle cx=82 cy=50 r=2.2 /><circle cx=30 cy=76 r=1.8 /><circle cx=70 cy=76 r=1.8 /></g></g></svg></div><div class="cf cbk"><svg viewBox="0 0 100 100"><g class=emb><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(0 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(30 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(60 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(90 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(120 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(150 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(180 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(210 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(240 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(270 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(300 50 50)"/><ellipse cx=50 cy=17 rx=3.4 ry=7 transform="rotate(330 50 50)"/><text x=50 y=63 text-anchor=middle font-size=38 font-weight=900>$</text><text x=50 y=83 text-anchor=middle font-size=10 font-weight=800 letter-spacing=2>TAILS</text></g></svg></div></div></div>`+
+ (r?`<div style="font-size:18px;margin:6px 0"><b>${r.face=='H'?'Heads':'Tails'}!</b> ${pzNm(r.w)} wins <b>${F(r.pot-r.com)}</b></div><div class=pzn>Pot ${F(r.pot)} · Casino commission (10%, rounded down) ${F(r.com)} → ${pzNm(cn.owner)}</div><button class=btn onclick=cnClose()>Close</button>`:`<div class=pzn>Bet ${F(cn.amt)} each · tossing the coin…</div>`)+`</div>`}
+{const st=document.createElement('style');st.textContent=`#cni,#cno{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:72;direction:ltr}#cni[hidden],#cno[hidden]{display:none}
+.cnl{margin:8px 0;font-size:14px}.cnp{filter:drop-shadow(0 10px 12px #0008);perspective:700px;height:190px;display:flex;align-items:center;justify-content:center}
+.cnc{width:130px;height:130px;position:relative;transform-style:preserve-3d}
+.cnc .es{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(#7a5500 0 2.5deg,#d9a91c 2.5deg 5deg)}
+.cnc .cf{position:absolute;inset:3px;border-radius:50%;backface-visibility:hidden;transform:translateZ(4.6px);display:flex;align-items:center;justify-content:center;background:conic-gradient(from 40deg,#f9dc7c,#c99700,#fff1b6,#b98700,#f9dc7c);box-shadow:inset 0 0 0 5px #d6a516,inset 0 0 0 7px #8a6100,inset 0 0 18px #0008}
+.cnc .cf svg{width:80%;height:80%}.cnc .emb{fill:#9a6f00;stroke:#7a5500;stroke-width:.6;filter:drop-shadow(0 1px 0 #ffeaa0)}.cnc .emb text{font-family:Georgia,serif}
+.cnc .cbk{transform:rotateX(180deg) translateZ(4.6px)}.cnc.spin{animation:cns .8s linear infinite}.cnc.landH{animation:cnlh 1.3s cubic-bezier(.15,.7,.3,1) forwards}.cnc.landT{animation:cnlt 1.3s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes cns{to{transform:rotateX(360deg)}}@keyframes cnlh{from{transform:rotateX(1080deg) scale(1.25)}to{transform:rotateX(0) scale(1)}}@keyframes cnlt{from{transform:rotateX(900deg) scale(1.25)}to{transform:rotateX(180deg) scale(1)}}`;document.head.appendChild(st)}
+{const d5=window.draw;window.draw=function(){const r=d5.apply(this,arguments);cnUI();return r};
+ const nx=window.next;window.next=function(){const c=G.cur,r=nx.apply(this,arguments);if(G.cur!==c&&G.cn&&G.cn.ph=='end')G.cn=null;return r}}
+setInterval(()=>{const cn=G&&G.cn;if(cn&&cn.ph=='toss'&&window.IS_AUTH()&&Date.now()>=cn.t0+CN_TOSS)cnResolve()},300);
+</script>
+<script>
+/* ===== Auction your own property (gavel button) ===== */
+let SAM=null;const SA_MAX=5;
+const GAVEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="10.2" y="2.5" width="9" height="5" rx="1.2" transform="rotate(45 14.7 5)" fill="currentColor"/><path d="M12.5 7.3 5 14.8"/><path d="M3 21h11"/></svg>';
+const saUsed=()=>G.saTn===(G.tn||0)?(G.saN||0):0;
+const saOk=(i,v)=>{const s=S[i];return G.own[i]===v&&BUY(s.t)&&!G.mg[i]&&!(s.g&&grp(s.g).some(j=>G.hs[j]))&&!(s.t=='cas'&&(G.pk||G.cn))};
+const saMine=v=>S.map((s,i)=>G.own[i]===v?i:-1).filter(i=>i>=0);
+function saWhy(){const v=viewer();if(!G||!G.ps)return 'No game';if(G.win!=null)return 'The game is over';if(v<0||!G.ps[v]||G.ps[v].out)return 'Only players in the game can do this';if(G.cur!==v)return 'You can only auction during your own turn';if(G.busy||G.au)return 'Please wait...';if(saUsed()>=SA_MAX)return 'You can auction at most '+SA_MAX+' properties per turn';if(!saMine(v).some(i=>saOk(i,v)))return 'You have no property that can be auctioned';return ''}
+function saBtn(k){const ok=!saWhy(),left=G.cur===k&&G.win==null?Math.max(0,SA_MAX-saUsed()):'';return `<button type=button class=aub ${ok?'':'disabled'} onclick=saOpen() title="Auction one of your properties" aria-label="Auction one of your properties">${GAVEL}${left!==''?`<sup>${left}</sup>`:''}</button>`}
+function saOpen(){const e=saWhy();if(e){toast(e);return}SAM={st:0,h:null,sel:-1};saR()}
+function saH(h){if(SAM){SAM.h=h;saR()}}
+function saNext(){if(SAM&&SAM.h!=null){SAM.st=1;SAM.sel=-1;saR()}}
+function saBack(){if(SAM){SAM.st=0;saR()}}
+function saP(i){if(SAM){SAM.sel=i;saR()}}
+function saX(){SAM=null;saR()}
+function saConfirm(){if(!SAM||SAM.sel<0)return;const i=SAM.sel,h=SAM.h===1;SAM=null;saR();saGo(i,h)}
+function saR(){let m=$('#sam');if(!m){m=document.createElement('div');m.id='sam';document.body.appendChild(m)}if(!SAM){m.hidden=true;return}m.hidden=false;let h;
+ if(SAM.st==0)h=`<b>🔨 Auction your property</b><div class=log style="margin:6px 0">Choose the auction type · ${Math.max(0,SA_MAX-saUsed())} left this turn</div><div class="pzs${SAM.h===0?' on':''}" onclick=saH(0)><b>Normal auction</b><br><small>Open bids, everybody sees the offers</small></div><div class="pzs${SAM.h===1?' on':''}" onclick=saH(1)><b>Hidden auction</b><br><small>Secret bids, 20 seconds</small></div><button class=btn ${SAM.h==null?'disabled':''} onclick=saNext()>Confirm</button><button class="btn g" onclick=saX()>Cancel</button>`;
+ else{const v=viewer(),rows=saMine(v).map(i=>{const s=S[i],ok=saOk(i,v),why=G.mg[i]?'mortgaged':(s.g&&grp(s.g).some(j=>G.hs[j]))?'has houses':(s.t=='cas'&&(G.pk||G.cn))?'match in progress':'';return `<div class="pzs${SAM.sel===i?' on':''}" style="display:flex;justify-content:space-between;gap:10px;text-align:left;${ok?'':'opacity:.4;pointer-events:none'}" ${ok?`onclick=saP(${i})`:''}><span><span class=dot style="background:${GC[s.g]||'#888'}"></span>${s.n}${why?' · '+why:''}</span><b>${F(s.pr)}</b></div>`}).join('');
+ h=`<b>🔨 ${SAM.h?'Hidden':'Normal'} auction</b><div class=log style="margin:6px 0">Choose the property to auction</div><div style="max-height:50vh;overflow:auto">${rows}</div><button class=btn ${SAM.sel<0?'disabled':''} onclick=saConfirm()>Confirm</button><button class="btn g" onclick=saBack()>Back</button><button class="btn g" onclick=saX()>Cancel</button>`}
+ m.innerHTML=`<div class=pzb>${h}</div>`}
+function saGo(i,h){const v=viewer(),e=saWhy();if(e){toast(e);return}
+ if(!Number.isInteger(i)||i<0||i>43||!saOk(i,v)){toast('This property cannot be auctioned');return}
+ if(G.saTn!==(G.tn||0)){G.saTn=G.tn||0;G.saN=0}G.saN++;const hid=!!h;
+ G.au={i,h:hid,al:(G.ord||G.ps.map((q,k)=>k)).filter(k=>!G.ps[k].out&&k!==v),bid:0,who:-1,t:v,pass:[],bids:{},p:v,sec:20,n:0,id:Date.now(),sl:v};
+ L('🔨 '+G.ps[v].n+' put '+S[i].n+' up for '+(hid?'a hidden ':'an ')+'auction');aud();trd();draw()}
+{const st=document.createElement('style');st.textContent=`#sam{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;z-index:70;direction:ltr}#sam[hidden]{display:none}
+.bkr{display:flex;gap:8px;margin-top:10px;align-items:stretch}.bkr .bkb{margin-top:0;width:auto;flex:1}
+.aub{position:relative;flex:none;width:52px;border:0;border-radius:12px;background:linear-gradient(180deg,#5c99f6,#285fd9);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px #3a75ed55;padding:0}
+.aub svg{width:26px;height:26px}.aub sup{position:absolute;right:4px;top:3px;font-size:11px;font-weight:800;background:#e0553a;border-radius:7px;padding:0 4px;line-height:1.3}
+.aub:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}`;document.head.appendChild(st)}
+{const dS=window.draw;window.draw=function(){const r=dS.apply(this,arguments);try{if(SAM&&(!G||!G.ps||G.win!=null||G.au||G.cur!==viewer())){SAM=null;saR()}}catch(e){}return r}}
+</script>
+<script>
+/* ===== Cost of living demand (owner of both utility companies) ===== */
+let DMC=false;const DM_FEE=75,DM_CD=5,DM_SD=3;
+const dmUt=()=>S.map((s,i)=>s.t=='u'?i:-1).filter(i=>i>=0);
+const dmBoth=v=>dmUt().every(i=>G.own[i]===v);
+function dmWhy(){const v=viewer();if(!G||!G.ps)return 'No game';if(G.win!=null)return 'The game is over';if(v<0||!G.ps[v]||G.ps[v].out)return 'Only players in the game can do this';if(!dmBoth(v))return 'You need to own both utility companies';if(dmUt().some(i=>G.mg[i]))return 'Both companies must be out of mortgage';if(G.cur!==v)return 'You can only do this during your own turn';if(G.busy||G.au)return 'Please wait...';if(G.dm)return 'A demand is already in progress';if(G.ps[v].dcd>0)return 'Cooldown: available in '+G.ps[v].dcd+' of your turns';return ''}
+function dmBox(q,k){if(!q||q.out||G.win!=null||!dmBoth(k))return '';const e=dmWhy(),note=q.dcd>0?'Cooldown: '+q.dcd+' of your turns left':dmUt().some(i=>G.mg[i])?'Both companies must be out of mortgage':'';
+ return `<div class=box><button type=button class="btn dmb" ${e?'disabled':''} onclick=dmAsk()>${BOLT}${TAP}<span>Demand cost of living<small>Every other player pays you ${F(DM_FEE)}</small></span></button>${note?`<div class=log style="text-align:center;margin-top:6px">${note}</div>`:''}</div>`}
+function dmAsk(){const e=dmWhy();if(e){toast(e);return}DMC=true;dmR()}
+function dmNo(){DMC=false;dmR()}
+function dmConfirm(){DMC=false;dmR();dmGo()}
+function dmR(){let m=$('#dmc');if(!m){m=document.createElement('div');m.id='dmc';document.body.appendChild(m)}if(!DMC){m.hidden=true;return}m.hidden=false;
+ m.innerHTML=`<div class=pzb><b>⚡💧 Demand cost of living</b><div class=log style="margin:8px 0">Every other player must pay you ${F(DM_FEE)} or refuse and roll one dice for their next ${DM_SD} turns. You can use this again after ${DM_CD} of your own turns.</div><button class=btn onclick=dmConfirm()>Confirm</button><button class="btn g" onclick=dmNo()>Cancel</button></div>`}
+function dmGo(){const e=dmWhy();if(e){toast(e);return}const v=viewer();G.ps[v].dcd=DM_CD;
+ G.dm={id:Date.now(),o:v,p:(G.ord||G.ps.map((q,k)=>k)).filter(k=>k!==v&&!G.ps[k].out)};
+ L('⚡💧 The Electric and Water Companies Union ('+G.ps[v].n+') demanded cost of living payments');draw()}
+function dmAns(k,y){const d=G.dm;if(!d||!d.p.includes(k)||!pzCtl(k))return;const q=G.ps[k],o=G.ps[d.o];
+ if(y){if(q.m<DM_FEE){toast('You need at least '+F(DM_FEE));return}pay(q,DM_FEE,o);L('💧 '+q.n+' paid '+F(DM_FEE)+' to '+o.n+' for cost of living')}
+ else{q.sd=DM_SD;L('🚫 '+q.n+' refused to pay the cost of living: one dice for '+DM_SD+' turns')}
+ d.p=d.p.filter(x=>x!==k);if(!d.p.length)G.dm=null;draw()}
+let DMH=null;
+function dmHide(){const d=G.dm;if(d)DMH=d.id+':'+(ROOM?ME:d.p[0]);dmUI()}
+function dmShow(){DMH=null;dmUI()}
+function dmUI(){if(!G||!G.ps)return;let o=$('#dmq');if(!o){o=document.createElement('div');o.id='dmq';document.body.appendChild(o)}
+ const ob=$('#dmbn');if(ob)ob.remove();
+ const d=G.dm,who=d?(ROOM?(d.p.includes(ME)?ME:-1):d.p[0]):-1,key=who>=0?d.id+':'+who:'',show=who>=0&&DMH!==key;
+ if(who>=0&&!show){const pl=$('#p .pl'),bx=pl&&pl.closest('.box');if(bx)bx.insertAdjacentHTML('afterend','<div class=box id=dmbn style="border-top:4px solid #f6c445"><div class=pzn>⚡💧 The Electric and Water Companies Union is waiting for your answer. You cannot roll the dice until you choose.</div><button class=btn onclick=dmShow()>Open</button></div>')}
+ o.hidden=!show;if(!show){o.dataset.s='';return}
+ const q=G.ps[who],ok=q.m>=DM_FEE,sig=key+':'+ok;if(o.dataset.s===sig)return;o.dataset.s=sig;
+ o.innerHTML=`<div class=pzb><b>⚡💧 Electric and Water Companies Union</b><div style="margin:10px 0">${ROOM?'':'<b>'+pzE(q.n)+'</b>, '}the union demands that you pay your cost of living.</div><div class=log style="margin-bottom:6px">You must choose before you roll the dice on your turn.</div><button class=btn ${ok?'':'disabled'} onclick=dmAns(${who},true)>Pay ${F(DM_FEE)} to ${pzE(G.ps[d.o].n)}</button><button class="btn r" onclick=dmAns(${who},false)>Refuse to pay<br><small>One dice for your next ${DM_SD} turns</small></button><button class="btn g" onclick=dmHide()>Hide</button>${ok?'':'<div class=log style="margin-top:6px">You do not have enough cash to pay</div>'}</div>`}
+{const r0=window.roll;window.roll=function(){if(!(window.N_&&N_.cap)&&G&&G.dm&&G.dm.p.includes(G.cur)){DMH=null;dmUI()}return r0.apply(this,arguments)}}
+{const st=document.createElement('style');st.textContent=`#dmc,#dmq{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;direction:ltr}#dmc{z-index:70}#dmq{z-index:200}#dmc[hidden],#dmq[hidden]{display:none}
+.dmb{width:100%;margin:0;display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(180deg,#f6c445,#d98a14);color:#1b1405;font-weight:800;box-shadow:0 4px 14px #d98a1455}.dmb svg{width:26px;height:26px;flex:none}.dmb span{text-align:left;line-height:1.2}.dmb small{display:block;font-weight:600;opacity:.8}.dmb:disabled{box-shadow:none}`;document.head.appendChild(st)}
+{const dD=window.draw;window.draw=function(){const r=dD.apply(this,arguments);try{dmUI();if(DMC&&dmWhy()){DMC=false;dmR()}}catch(e){}return r}}
+</script>
+<script>
+/* ===== Host-authoritative game logic: guests send intents only; the host validates and executes them ===== */
+(function(){
+const N=window.N_,I=Number.isInteger,DOMK=['#ma','#mb','#oaa','#oab','#ora','#orb','#opa','#opb','#ir','#ab','#pzamt'];
+const guest=()=>ROOM&&!N.host;
+/* ---------- guest side: forward intents ---------- */
+function rpc(n,a,ex){if(!N.up||N.up.readyState!='open'){toast('Not connected to the host');return}
+ const dom={};DOMK.forEach(k=>{const e=document.querySelector(k);if(e&&e.value!=null)dom[k]=String(e.value).slice(0,30)});
+ N.up.send(JSON.stringify({t:'a',n,a,c:Object.assign({ts:TSEL,tv:TVSEL,dom},ex||{})}))}
+const W=(n,f)=>{const o=window[n];window[n]=function(){return guest()?(f?f.apply(this,arguments):rpc(n,[].slice.call(arguments))):o.apply(this,arguments)}};
+['buy','skip','next','jp','jc','hb','mort','auc','saGo','dmGo','dmAns','abid','pzAns','pzRdy','pzLeave','pzCancel','pzDo2','cnAns','cnCancel'].forEach(n=>W(n));
+W('cnCreate',function(a){rpc('cnCreate',[a],{sel:PKM&&PKM.sel});PKM=null;pzMR()});
+W('cnClose',function(){const cn=G.cn;if(cn)CNH=cn.id;draw();if(cn&&cn.ph=='end'&&ME===cn.owner)rpc('cnClose',[])});
+let RFX=0;function spin(){const e=$('#dc');if(!e)return;clearInterval(RFX);e.classList.add('rl');let k=0;RFX=setInterval(()=>{e.innerHTML=die(1+Math.random()*6|0)+(G.ps[G.cur]&&G.ps[G.cur].sd>0?'':die(1+Math.random()*6|0));if(++k>40)clearInterval(RFX)},90)}
+W('roll',function(){if(G.dm&&G.dm.p.includes(ME)){DMH=null;dmUI();toast('Choose whether to pay the cost of living first');return}rpc('roll',[]);if(G.ph=='roll')spin()});
+window.onEv=function(x){if(!G||!G.ps)return;
+ if(x.t=='rs')spin();
+ else if(x.t=='dc'){clearInterval(RFX);const e=$('#dc');if(e){e.classList.remove('rl');e.innerHTML=die(x.a)+(x.b?die(x.b):'')}G.d=[x.a,x.b]}
+ else if(x.t=='m'){const q=G.ps[x.k];if(!q||!I(x.p))return;q.pos=x.p;G.cur=x.k;G.sm=x.sm;G.mvg=true;tks();clearTimeout(window.mvT);window.mvT=setTimeout(()=>{if(G&&G.ps){G.mvg=false;tks()}},Math.max(60,+x.sm||190))}
+ else if(x.t=='c'){N.conn=x.on||{};markConn()}};
+window.markConn=function(){if(!G||!G.ps||!ROOM)return;const on=window.connOn()||{};document.querySelectorAll('#p .pl').forEach((el,i)=>{const k=el.dataset.k!=null?+el.dataset.k:i,b=el.querySelector('.pi b');if(!b)return;const bad=on[k]===false,sp=b.querySelector('.off');if(bad&&!sp)b.insertAdjacentHTML('beforeend','<span class=off> 🔴</span>');else if(!bad&&sp)sp.remove()})};
+/* players list is shown in turn order (first player at the top), whatever the seat order was */
+window.orderPl=function(){if(!G||!G.ps||!G.ord)return;const f=document.querySelector('#p .pl'),bx=f&&f.parentElement;if(!bx)return;
+ const items=[...bx.children].filter(e=>e.classList.contains('pl'));items.forEach((e,i)=>{if(e.dataset.k==null)e.dataset.k=i});
+ const ref=[...bx.children].find(e=>!e.classList.contains('pl')),pos=k=>{const j=G.ord.indexOf(k);return j<0?99:j};
+ items.sort((a,b)=>pos(+a.dataset.k)-pos(+b.dataset.k)).forEach(e=>bx.insertBefore(e,ref||null))};
+{const d9=window.draw;window.draw=function(){const r=d9.apply(this,arguments);try{orderPl()}catch(e){}try{markConn()}catch(e){}return r}}
+W('bankrupt',function(k){rpc('bankrupt',[k])});
+['trOk','trNo','trEd'].forEach(n=>W(n,function(){rpc(n,[]);if(n!='trEd'){TSEL=null;trRef()}}));
+const trX0=window.trX;window.trX=function(){if(guest()){const t=tsel();if(t&&t.s){rpc('trX',[]);TSEL=null;trRef();return}}return trX0.apply(this,arguments)};
+W('trvDo',function(){const tv=TVSEL;trvNo();rpc('trvDo',[],{tv})});
+W('trtDo',function(){trtNo();rpc('trtDo',[])});
+W('pzDo',function(r){rpc('pzDo',[r],{sel:PKM&&PKM.sel});PKM=null;pzMR()});
+W('pzClose',function(){const pk=G.pk;PKV=false;draw();if(pk&&pk.ph=='end'&&ME===pk.owner)rpc('pzClose',[])});
+W('asub',function(){const a=G.au,v=Math.max(0,Math.floor(+($('#ab')||{}).value||0));if(!a||ME<0||v>G.ps[ME].m){toast('You cannot bid more than your cash');return}MYB[a.id]=v;rpc('asub',[v])});
+W('trSend',function(){const t=tsel();if(!t||t.s)return;const ma=$('#ma'),mb=$('#mb');if(ma){t.am=+ma.value;t.bm=+(mb||{}).value}
+ const c=(v,p)=>Math.max(0,Math.min(Math.floor(+v||0),Math.floor(p.m)));t.am=c(t.am,G.ps[t.a]);t.bm=c(t.bm,G.ps[t.b]);
+ if(!t.ap.length&&!t.bp.length&&!t.am&&!t.bm&&!t.ao.length&&!t.bo.length&&!t.ax.length&&!t.bx.length&&!t.ac.length&&!t.bc.length)return;
+ rpc('trSendRemote',[],{did:t.id,pl:{b:t.b,ap:t.ap,bp:t.bp,am:t.am,bm:t.bm,ao:t.ao,bo:t.bo,ax:t.ax,bx:t.bx,ac:t.ac,bc:t.bc}})});
+/* trX on a guest's own draft stays local: keep the original reachable */
+window.onRpcReply=function(x){if(x.toast)toast(x.toast);if(x.err)pzErr(x.err);
+ if(x.draft){G.trl=G.trl||[];G.trl.push(x.draft);TSEL=x.draft.id;trRef()}
+ if(x.ok&&x.did){G.trl=(G.trl||[]).filter(t=>t.id!==x.did);TSEL=null;trRef()}};
+const ax0=window.aexp;window.aexp=function(){if(guest())return;return ax0.apply(this,arguments)};
+/* ---------- host side: validate and execute ---------- */
+const T=c=>c?'':'Not allowed right now',P=s=>G.ps[s],idle=()=>!G.busy&&!G.au;
+const off=c=>(G.trl||[]).find(x=>x.id===c.ts&&x.s);
+const ACT={
+ roll:s=>T(G.cur===s&&G.ph=='roll'&&idle()),
+ buy:s=>{const p=P(s),q=S[p.pos];return T(G.cur===s&&G.ph=='buy'&&idle()&&BUY(q.t)&&G.own[p.pos]<0&&p.m>=q.pr)},
+ skip:s=>T(G.cur===s&&G.ph=='buy'&&idle()&&G.cf.au=='Off'),
+ auc:s=>T(G.cur===s&&G.ph=='buy'&&idle()&&G.cf.au!='Off'),
+ next:s=>T(G.cur===s&&G.ph=='end'&&idle()),
+ bankrupt:(s,a)=>T(a[0]===s&&!G.busy),
+ jp:s=>T(G.cur===s&&G.ph=='roll'&&idle()&&P(s).j&&P(s).m>=50),
+ jc:s=>T(G.cur===s&&G.ph=='roll'&&idle()&&P(s).j&&P(s).f>0),
+ hb:(s,a)=>T(G.cur===s&&idle()&&I(a[0])&&a[0]>=0&&a[0]<44&&(a[1]===1||a[1]===-1)),
+ mort:(s,a)=>T(G.cur===s&&idle()&&I(a[0])&&a[0]>=0&&a[0]<44),
+ abid:(s,a)=>T(G.au&&!G.au.h&&[2,10,100].includes(a[0])),
+ trvDo:(s,a,c)=>T(G.cur===s&&idle()&&I(c.tv)),
+ trtDo:s=>T(G.cur===s&&idle()),
+ dmGo:s=>T(G.cur===s&&idle()),dmAns:(s,a)=>T(a[0]===s&&typeof a[1]=='boolean'),
+ saGo:(s,a)=>T(G.cur===s&&idle()&&I(a[0])&&a[0]>=0&&a[0]<44&&typeof a[1]=='boolean'),
+ trOk:(s,a,c)=>{const t=off(c);return T(t&&t.b===s&&!G.au)},
+ trNo:(s,a,c)=>{const t=off(c);return T(t&&t.b===s&&!G.au)},
+ trEd:(s,a,c)=>{const t=off(c);return T(t&&t.b===s&&!G.au)},
+ trX:(s,a,c)=>{const t=off(c);return T(t&&t.a===s)},
+ pzDo:(s,a,c)=>T((a[0]===0||a[0]===1)&&Array.isArray(c.sel)&&c.sel.length>=2&&c.sel.length<=MAXP&&new Set(c.sel).size==c.sel.length&&c.sel.every(k=>I(k)&&G.ps[k]&&!G.ps[k].out)),
+ pzAns:(s,a)=>T(a[0]===s&&typeof a[1]=='boolean'),
+ pzRdy:(s,a)=>T(a[0]===s),pzLeave:(s,a)=>T(a[0]===s),pzCancel:()=>'',pzClose:()=>'',
+ pzDo2:(s,a)=>T(['fold','check','call','bet','raise','allin'].includes(a[0])),
+ cnCreate:(s,a,c)=>T(I(a[0])&&a[0]>=1&&a[0]<=10000000&&Array.isArray(c.sel)&&c.sel.length==2&&c.sel.every(k=>I(k)&&G.ps[k])&&c.sel[0]!==c.sel[1]),
+ cnAns:(s,a)=>T(a[0]===s&&typeof a[1]=='boolean'),cnCancel:()=>'',cnClose:()=>''
+};
+const t0=window.toast;window.toast=function(s){if(N.cap){N.cap.toast=s;return}return t0.apply(this,arguments)};
+const pe0=window.pzErr;window.pzErr=function(s){if(N.cap){N.cap.err=s;return}return pe0.apply(this,arguments)};
+function withDom(dom,f){const o=document.querySelector;document.querySelector=function(q){return dom&&Object.prototype.hasOwnProperty.call(dom,q)?{value:dom[q]}:o.call(document,q)};try{return f()}finally{document.querySelector=o}}
+function runAs(seat,fn,a,c){const sv=[ME,TSEL,TVSEL,PKM,PKV,CNH],pz0=Object.assign({},PZS),cap={toast:'',err:''};N.cap=cap;
+ try{ME=seat;TSEL=c.ts||null;TVSEL=I(c.tv)?c.tv:-1;PKM=c.sel?{st:0,sel:c.sel}:null;withDom(c.dom,()=>window[fn].apply(null,a))}
+ catch(e){console.error(e)}finally{ME=sv[0];TSEL=sv[1];TVSEL=sv[2];PKM=sv[3];PKV=sv[4];CNH=sv[5];N.cap=null;Object.keys(PZS).forEach(k=>{if(!(k in pz0))delete PZS[k]})}
+ return cap}
+function hostSend(seat,pl){if(!pl||typeof pl!='object')return 'Invalid offer';if(G.au)return 'Trading is not possible until the auction ends';
+ if((G.trl||[]).length>=10)return 'At most 10 active trades are allowed at once';
+ const b=pl.b;if(!I(b)||!G.ps[b]||G.ps[b].out||b===seat)return 'Invalid trade partner';
+ const ints=l=>Array.isArray(l)&&l.length<=44&&l.every(I),num=x=>typeof x=='number'&&isFinite(x);
+ const ox=l=>Array.isArray(l)&&l.length<=3&&l.every(x=>x&&num(x.amt)&&x.amt>=1&&num(x.r)&&x.r>=1&&num(x.p)&&x.p>=0&&x.p<=1000);
+ const xx=l=>Array.isArray(l)&&l.length<=44&&l.every(x=>x&&I(x.i)&&I(x.n)&&x.n>=1&&x.n<=100);
+ if(!['ap','bp','ac','bc'].every(k=>ints(pl[k]))||!ox(pl.ao)||!ox(pl.bo)||!xx(pl.ax)||!xx(pl.bx))return 'Invalid offer';
+ const t={a:seat,b,ap:pl.ap,bp:pl.bp,am:Math.max(0,Math.floor(+pl.am||0)),bm:Math.max(0,Math.floor(+pl.bm||0)),s:1,tab:0,ask:null,rv:0,
+  id:Date.now()+'-'+Math.random().toString(36).slice(2,5),ac:pl.ac,bc:pl.bc,
+  ao:pl.ao.map(x=>({amt:Math.floor(x.amt),r:Math.floor(x.r),p:x.p})),bo:pl.bo.map(x=>({amt:Math.floor(x.amt),r:Math.floor(x.r),p:x.p})),
+  ax:pl.ax.map(x=>({i:x.i,n:x.n})),bx:pl.bx.map(x=>({i:x.i,n:x.n}))};
+ const all=[...t.ap,...t.bp,...t.ax.map(x=>x.i),...t.bx.map(x=>x.i)];
+ if(all.some(i=>i<0||i>43||!BUY(S[i].t)))return 'Invalid property';
+ if(!all.length&&!t.am&&!t.bm&&!t.ao.length&&!t.bo.length&&!t.ac.length&&!t.bc.length)return 'Empty offer';
+ if([...t.ap,...t.bp].some(i=>trBl(i)))return 'Properties with houses cannot be traded';
+ if(G.iou.filter(x=>x.d==seat).length+t.ao.length>3||G.iou.filter(x=>x.d==b).length+t.bo.length>3)return 'Each player can have at most 3 active IOUs';
+ const w=trWhy(t);if(w)return w;t.sn=trSnap(t);G.trl=G.trl||[];G.trl.push(t);return ''}
+function reply(id,r){const c=N.peers[id];if(c&&c.readyState=='open')try{c.send(JSON.stringify(Object.assign({t:'r'},r)))}catch(e){}}
+window.doAct=function(uid,m){const r={};try{
+ const seat=SEATS.findIndex(x=>x.id===uid);if(seat<0||!G||!G.ps||G.win!=null||G.ps[seat].out)return;
+ const a=Array.isArray(m.a)?m.a:[],c0=m.c&&typeof m.c=='object'?m.c:{};
+ if(a.length>3||!a.every(x=>['number','string','boolean'].includes(typeof x)&&String(x).length<40))return;
+ const c={ts:typeof c0.ts=='string'&&c0.ts.length<40?c0.ts:null,tv:I(c0.tv)?c0.tv:null,sel:Array.isArray(c0.sel)?c0.sel.slice(0,MAXP):null,dom:{}};
+ if(c0.dom&&typeof c0.dom=='object')DOMK.forEach(k=>{if(typeof c0.dom[k]=='string'&&c0.dom[k].length<30)c.dom[k]=c0.dom[k]});
+ if(m.n=='asub'){const x=G.au,v=Math.floor(+a[0]);if(!x||!x.h||!x.al.includes(seat))r.toast='No hidden auction';else if(!(v>=0)||v>G.ps[seat].m)r.toast='You cannot bid more than your cash';
+  else{N.D.bids=N.D.bids||{};(N.D.bids[x.id]=N.D.bids[x.id]||{})[seat]=v;r.toast='Bid submitted: '+F(v)}}
+ else if(m.n=='trSendRemote'){const e=hostSend(seat,c0.pl);r.ok=!e;r.did=typeof c0.did=='string'?c0.did:null;r.toast=e||'Offer sent';if(!e)try{tauto()}catch(_){}draw();trd()}
+ else{const v=Object.prototype.hasOwnProperty.call(ACT,m.n)?ACT[m.n]:null;if(!v)return;const e=v(seat,a,c);
+  if(e)r.toast=e;
+  else{const cap=runAs(seat,m.n,a,c);r.toast=cap.toast;r.err=cap.err;
+   if(m.n=='trEd'){const d=(G.trl||[]).find(x=>x.id===c.ts&&!x.s);if(d){G.trl=G.trl.filter(x=>x!==d);r.draft=d}}}
+  draw();aud();trd()}
+}catch(e){console.error(e)}reply(uid,r)};
+})();
+</script>
+<script>
+/* mobile fix: keep the action buttons near the top on narrow screens */
+{const dM=window.draw;window.draw=function(){const r=dM.apply(this,arguments);try{if(G&&G.ps&&!matchMedia('(min-width:900px)').matches){const a=$('#ab2'),pl=$('#p .pl'),pb=pl&&pl.closest('.box');if(a&&pb&&pb.parentElement&&a!==pb)pb.parentElement.insertBefore(a,pb)}}catch(e){console.error(e)}return r}}
+</script><script>
+/* warn before refresh/close while inside a room (connection cannot survive a reload) */
+addEventListener('beforeunload',e=>{if(typeof ROOM!=='undefined'&&ROOM){e.preventDefault();e.returnValue=''}});
+</script>
+<script>
+/* refresh warning shown right above the game log (left panel on wide screens) */
+{const st=document.createElement('style');st.textContent='#rfw{display:flex;align-items:center;gap:8px;margin:0 0 8px;padding:8px 10px;border-radius:10px;background:#f6c44522;border:1px solid #f6c445;color:#ffd978;font-size:13px;font-weight:700;line-height:1.3;text-align:left;direction:ltr}#rfw span{font-size:18px;flex:none}';document.head.appendChild(st)}
+{const dW=window.draw;window.draw=function(){const r=dW.apply(this,arguments);try{
+ document.querySelectorAll('#rfw').forEach(e=>e.remove());
+ const lg=document.querySelector('#lg');
+ if(typeof ROOM!=='undefined'&&ROOM&&typeof G!=='undefined'&&G&&G.ps&&lg&&lg.parentElement){
+  const w=document.createElement('div');w.id='rfw';w.innerHTML='<span>\u26A0\uFE0F</span><div>Do not refresh the page. Refreshing disconnects you from the game.</div>';
+  lg.parentElement.insertBefore(w,lg)}
+}catch(e){console.error(e)}return r}}
+</script>
+</body></html>
