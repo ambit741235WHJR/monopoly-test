@@ -1032,7 +1032,7 @@ try{UID=sessionStorage.getItem('pid');if(!UID){UID=rid()+rid();sessionStorage.se
 DB={};
 const N={peers:{},D:null,host:false,cb:null,up:null,pend:null,reply:'',tmp:{},open:false,seen:{},conn:{},last:0,rm:null};
 const TURN_KEY='hendopoly_turn';
-const DEFAULT_TURN={urls:["turn:aws-global-1.c.rstream.io:3478?transport=udp","turn:aws-global-1.c.rstream.io:3478?transport=tcp","turns:aws-global-1.c.rstream.io:5349?transport=tcp"],username:"v1:1795874515:api:-:8b391e596f2477e4cb88acd4",credential:"Xa+37Qk1jfYEYNO9ohtlFzBhFonis4MEzH6N8MPzrCI="};
+const DEFAULT_TURN=null;
 const loadTurn=()=>{try{const t=JSON.parse(localStorage.getItem(TURN_KEY)||'null');if(t&&t.urls&&t.urls.length)return t}catch(e){}return DEFAULT_TURN};
 const turnExp=t=>{const m=/^v1:(\d+):/.exec((t&&t.username)||'');return m?+m[1]*1000:0};
 const buildICE=()=>{const l=[{urls:'stun:stun.l.google.com:19302'}],t=loadTurn();
@@ -1096,12 +1096,13 @@ const ice=pc=>new Promise(r=>{let d=0;const fin=()=>{if(!d){d=1;r()}};if(pc.iceG
  pc.addEventListener('icecandidate',e=>{if(e.candidate&&/ typ relay/.test(e.candidate.candidate))setTimeout(fin,1500)});
  setTimeout(fin,10000)}).then(()=>{const sd=(pc.localDescription&&pc.localDescription.sdp)||'';
  const t=['host','srflx','relay'].filter(k=>sd.includes(' typ '+k));
- if(!t.includes('relay'))toast('No relay candidate gathered (TURN unreachable or rejected). Found: '+(t.join(', ')||'none'));
+ if(!loadTurn()){}else if(!t.includes('relay'))toast('No relay candidate gathered (TURN unreachable or rejected). Found: '+(t.join(', ')||'none'));
  else toast('Relay OK. Candidates: '+t.join(', '))});
 const sn=id=>{const s=Object.values((N.D&&N.D.seats)||{}).find(x=>x.id===id);return s?s.name:'A player'};
 function hookHost(ch){let id=null,q=[];
  ch.onmessage=e=>{let m;if(typeof e.data!='string'||e.data.length>60000)return;const nw=Date.now();q=q.filter(t=>nw-t<2000);if(q.push(nw)>40)return;try{m=JSON.parse(e.data)}catch(_){return}
   if(id)N.seen[id]=Date.now();if(m.t=='p'){try{ch.send('{"t":"q"}')}catch(_){}return}
+  if(m.t=='hi'&&m.id===UID){toast('A guest has the same player ID as you (duplicated tab?). Ask them to open the game in a new tab or browser.');return}
   if(m.t=='hi'&&typeof m.id=='string'&&m.id.length>3&&m.id.length<40&&m.id!==UID&&!id){id=m.id;N.seen[id]=Date.now();if(N.peers[id]&&N.peers[id]!==ch)try{N.peers[id].close()}catch(_){}N.peers[id]=ch;ch.send(JSON.stringify({t:'d',d:pdoc(id)}));toast(sn(id)+' connected');ntR();sendConn()}
   else if(m.t=='u'&&id&&m.p&&typeof m.p=='object'){const er=apply(m.p,id);if(er)try{ch.send(JSON.stringify({t:'r',toast:er}))}catch(_){}}else if(m.t=='a'&&id&&window.doAct)window.doAct(id,m)};
  ch.onclose=()=>{if(id&&N.peers[id]===ch){delete N.peers[id];toast(sn(id)+' disconnected');ntR();sendConn()}}}
@@ -1128,10 +1129,10 @@ window.hostGo=function(){if(!NAME.trim()){toast('Enter your name');return}
 window.ntInvite=async function(){const pc=mkPC(),ch=pc.createDataChannel('g');N.pend={pc,code:''};hookHost(ch);ntR();
  await pc.setLocalDescription(await pc.createOffer());await ice(pc);N.pend.code=enc(pc.localDescription);ntR()};
 window.ntAccept=async function(){const v=(E('#nta')||{}).value;try{await N.pend.pc.setRemoteDescription(unpack(v));N.pend=null;N.tmp={};toast('Connecting...');ntR()}catch(e){toast('Invalid reply code')}};
-window.ntReply=async function(){const c=(E('#ntc')||{}).value||'';if(!NAME.trim()){toast('Enter your name first');return}
+window.ntReply=async function(){if(!N.host){UID=rid()+rid();try{sessionStorage.setItem('pid',UID)}catch(e){}}const c=(E('#ntc')||{}).value||'';if(!NAME.trim()){toast('Enter your name first');return}
  let off;try{off=unpack(c)}catch(e){toast('Invalid host code');return}
  const pc=mkPC();N.reply='';
- pc.ondatachannel=e=>{const ch=e.channel;N.up=ch;N.last=Date.now();ch.onopen=()=>{N.last=Date.now();ch.send(JSON.stringify({t:'hi',id:UID}))};
+ pc.ondatachannel=e=>{const ch=e.channel;N.up=ch;N.last=Date.now();ch.onopen=()=>{N.last=Date.now();ch.send(JSON.stringify({t:'hi',id:UID}));setTimeout(()=>{if(!N.D)toast('Linked, but the host has not accepted you yet. Make sure the host pressed Connect and that this tab was not duplicated from the host tab.')},8000)};
   ch.onmessage=m=>{let x;N.last=Date.now();try{x=JSON.parse(m.data)}catch(_){return}if(x.t=='q')return;if(x.t=='m'||x.t=='rs'||x.t=='dc'||x.t=='c'){if(window.onEv)window.onEv(x);return}if(x.t=='r'){if(window.onRpcReply)window.onRpcReply(x);return}if(x.t!='d')return;N.D=x.d;N.conn=x.d.on||{};
    if(!ROOM){ROOM='LAN';REF=ref;UNS=ref.onSnapshot(onSnap);N.open=false;ntR();if(ME<0){if(N.D.st)window.reclaimSeat();else pick()}}else{snap();if(ME<0&&N.D&&N.D.st)window.reclaimSeat()}};
   ch.onclose=()=>{if(N.up===ch)toast('Connection to the host was lost')}};
