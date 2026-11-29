@@ -1032,10 +1032,10 @@ try{UID=sessionStorage.getItem('pid');if(!UID){UID=rid()+rid();sessionStorage.se
 DB={};
 const N={peers:{},D:null,host:false,cb:null,up:null,pend:null,reply:'',tmp:{},open:false,seen:{},conn:{},last:0,rm:null};
 const TURN_KEY='hendopoly_turn';
-const DEFAULT_TURN=null;
+const DEFAULT_TURN={"urls": ["turn:65.52.167.20:3478?transport=udp", "turn:65.52.167.20:3478?transport=tcp"], "username": "gameuser", "credential": "Kalyani@#$741235"};
 const loadTurn=()=>{try{const t=JSON.parse(localStorage.getItem(TURN_KEY)||'null');if(t&&t.urls&&t.urls.length)return t}catch(e){}return DEFAULT_TURN};
 const turnExp=t=>{const m=/^v1:(\d+):/.exec((t&&t.username)||'');return m?+m[1]*1000:0};
-const buildICE=()=>{const l=[{urls:'stun:stun.l.google.com:19302'}],t=loadTurn();
+const buildICE=()=>{const l=[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun.relay.metered.ca:80'}],t=loadTurn();
  if(t&&t.urls&&t.urls.length)l.push({urls:t.urls,username:t.username||'',credential:t.credential||''});
  return {iceServers:l}};
 const ICE=buildICE();
